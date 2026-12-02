@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeTurf Events — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sage-dark:#6b7a63; --sage:#8a9a7e; --sage-light:#a7b09e;
+    --cream:#faf8f3; --cream2:#f3efe6;
+    --tan:#e8d9b8; --ink:#2b2e27; --ink-soft:#5c6155;
+    --line:#e3ddd0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);}
+  h1,h2,h3{font-weight:800;letter-spacing:-0.01em;}
+  a{color:inherit;text-decoration:none;}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-dark);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:15px 30px;border-radius:999px;font-weight:700;font-size:15px;border:none;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease;white-space:nowrap;}
+  .btn:hover{transform:translateY(-1px);}
+  .btn-cream{background:var(--cream);color:var(--ink);}
+  .btn-cream:hover{box-shadow:0 10px 24px rgba(0,0,0,.12);}
+  .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.4);}
+  .btn-ghost:hover{background:rgba(255,255,255,.2);}
+  .btn-dark{background:var(--ink);color:var(--cream);}
+  .btn-dark:hover{box-shadow:0 10px 24px rgba(43,46,39,.25);}
+  .btn-dark:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none;}
+  .chip{padding:10px 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:var(--ink-soft);cursor:pointer;}
+  .chip.active{background:var(--sage);border-color:var(--sage);color:#fff;}
+  .card{background:#fff;border-radius:22px;border:1px solid var(--line);}
+  .navlink{font-weight:600;font-size:14.5px;color:var(--ink);opacity:.8;}
+  .navlink:hover{opacity:1;}
+  .field label{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:7px;}
+  .field input, .field select, .field textarea{width:100%;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;background:var(--cream);color:var(--ink);}
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--sage);border-color:var(--sage);}
+  .pkg-btn{text-align:left;cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;}
+  .pkg-btn.selected{border-color:var(--sage);background:#f3f6f0;box-shadow:0 0 0 2px var(--sage) inset;}
+  .section-pad{padding:90px 32px;max-width:1240px;margin:0 auto;width:100%;box-sizing:border-box;}
+</style>
+</head>
+<body>
+
+<div style="width:100%;display:flex;flex-direction:column;background:var(--cream);">
+
+  <!-- NAV + HERO (sage band) -->
+  <div style="background:linear-gradient(160deg,var(--sage-light) 0%,var(--sage) 45%,var(--sage-dark) 100%);position:relative;overflow:hidden;">
+    <svg style="position:absolute;top:-120px;right:-140px;opacity:.25;" width="520" height="520" viewBox="0 0 520 520" aria-hidden="true"><circle cx="260" cy="260" r="258" fill="none" stroke="#fff" stroke-width="1.5"/></svg>
+    <svg style="position:absolute;bottom:-160px;left:-120px;opacity:.2;" width="420" height="420" viewBox="0 0 420 420" aria-hidden="true"><circle cx="210" cy="210" r="208" fill="none" stroke="#fff" stroke-width="1.5"/></svg>
+
+    <nav style="position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:22px 32px;max-width:1240px;margin:0 auto;box-sizing:border-box;">
+      <a href="#home" style="display:flex;align-items:center;background:#fff;border-radius:999px;padding:6px 20px 6px 10px;" aria-label="HomeTurf Events home">
+        <img src="./assets/logo.png" alt="HomeTurf Events" style="height:40px;width:auto;display:block;">
+      </a>
+      <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:center;">
+        <a class="navlink" href="#home" style="color:#fff;">Home</a>
+        <a class="navlink" href="#gallery" style="color:#fff;">Gallery</a>
+        <a class="navlink" href="#packages" style="color:#fff;">Packages</a>
+        <a class="navlink" href="holiday-activities.html" style="color:#fff;">Activities</a>
+        <a class="navlink" href="#policies" style="color:#fff;">Policies</a>
+        <a class="navlink" href="#booking" style="color:#fff;">Book Now</a>
+        <a href="#booking" class="btn btn-cream" style="padding:10px 22px;font-size:14px;">Book Your Event</a>
+      </div>
+    </nav>
+
+    <div id="home" style="position:relative;padding:50px 32px 70px;max-width:860px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px;">
+      <div style="background:#fff;border-radius:16px;padding:8px 24px;display:flex;align-items:center;">
+        <img src="./assets/logo.png" alt="HomeTurf Events" style="height:56px;width:auto;display:block;">
+      </div>
+      <span style="font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.85;">A beautiful space for meaningful celebrations</span>
+      <h1 style="margin:0;font-size:50px;line-height:1.12;color:#fff;">Your moment,<br><span style="color:var(--tan);">beautifully at home.</span></h1>
+      <p style="margin:0;font-size:17px;line-height:1.6;color:#fffdf8cc;max-width:560px;">A warm, considered venue for kids' birthdays, baby showers, photoshoots, and the celebrations in between.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+        <a href="#booking" class="btn btn-cream">Book Your Event</a>
+        <a href="#gallery" class="btn btn-ghost">Explore the space</a>
+      </div>
+      <a href="holiday-activities.html" style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:10px 20px;margin-top:4px;color:#fff;font-weight:600;font-size:14px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg>
+        Looking for a Paint &amp; Craft Workshop or Messy Play? See Holiday Activities →
+      </a>
+      <div style="display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:14px;color:#fffdf8dd;">
+        <span style="display:flex;align-items:center;gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Weekends 09:00 – 17:00</span>
+        <span style="display:flex;align-items:center;gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>3-hour party slots</span>
+        <span style="display:flex;align-items:center;gap:7px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>1 party per day</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALLERY -->
+  <section id="gallery" class="section-pad" style="display:flex;flex-direction:column;gap:36px;">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;">
+      <span class="eyebrow">Our Gallery</span>
+      <h2 style="margin:0;font-size:34px;">See the magic in action</h2>
+      <p style="margin:0;color:var(--ink-soft);font-size:16px;max-width:480px;">Browse through our collection of past events — real moments from real celebrations at HomeTurf Events.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="chip active" type="button">All</button>
+      <button class="chip" type="button">Birthday</button>
+      <button class="chip" type="button">Baby Shower</button>
+      <button class="chip" type="button">Photoshoot</button>
+      <button class="chip" type="button">Decor</button>
+      <button class="chip" type="button">Venue</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr));gap:18px;">
+      <div style="aspect-ratio:4/5;border-radius:20px;background:linear-gradient(160deg,var(--sage-light),var(--sage-dark));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7c-1.5-3-5-3-5 0s3.5 3 5 0zM12 7c1.5-3 5-3 5 0s-3.5 3-5 0z"/></svg>
+        <span style="font-weight:700;">Birthday Celebrations</span>
+      </div>
+      <div style="aspect-ratio:4/5;border-radius:20px;background:linear-gradient(160deg,#d8b06a,#b4854a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/><path d="M9 15c1 1 5 1 6 0"/></svg>
+        <span style="font-weight:700;">Baby Showers</span>
+      </div>
+      <div style="aspect-ratio:4/5;border-radius:20px;background:linear-gradient(160deg,#c9d4c4,#8fa088);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 7l1.5-2h5L16 7"/></svg>
+        <span style="font-weight:700;">Photoshoots</span>
+      </div>
+      <div style="aspect-ratio:4/5;border-radius:20px;background:linear-gradient(160deg,#a89a8a,#7c6f60);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6"/><path d="M4 11h16"/></svg>
+        <span style="font-weight:700;">Custom Cakes</span>
+      </div>
+    </div>
+    <p style="margin:0;text-align:center;color:var(--ink-soft);font-size:13.5px;">These are placeholder images — upload your own venue photos to showcase your space and past events.</p>
+  </section>
+
+  <!-- PACKAGES -->
+  <section id="packages" class="section-pad" style="background:var(--cream2);border-radius:36px;display:flex;flex-direction:column;gap:32px;">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;">
+      <span class="eyebrow">Party Packages</span>
+      <h2 style="margin:0;font-size:34px;">Choose your perfect package</h2>
+      <p style="margin:0;color:var(--ink-soft);font-size:16px;max-width:560px;">Pick your type of celebration below to see the packages built for it. Every package includes the venue time and inclusions shown — add extras to make it yours.</p>
+    </div>
+
+    <div id="pkg-selected-banner"></div>
+
+    <!-- Category filter -->
+    <div id="pkg-categories" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;"></div>
+
+    <div id="pkg-cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr));gap:22px;"></div>
+
+    <!-- Add-ons -->
+    <div style="display:flex;flex-direction:column;gap:24px;margin-top:10px;">
+      <div style="text-align:center;">
+        <span class="eyebrow">Extra Add-Ons</span>
+        <h3 style="margin:8px 0 0;font-size:22px;">Make it extra special</h3>
+        <p style="margin:6px 0 0;color:var(--ink-soft);font-size:14.5px;">Tick anything you'd like — it carries straight through to your booking form below. Add-ons already bundled into your chosen package are ticked automatically and can't be double-picked.</p>
+      </div>
+      <div id="addon-groups" style="display:flex;flex-direction:column;gap:24px;"></div>
+      <p style="margin:4px 0 0;text-align:center;color:var(--ink-soft);font-size:13px;">Add-on pricing is available on request and depends on your selections. We can customize anything you need — just ask!</p>
+    </div>
+  </section>
+
+  <!-- POLICIES -->
+  <section id="policies" class="section-pad" style="background:var(--cream2);border-radius:36px;display:flex;flex-direction:column;gap:36px;">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;">
+      <span class="eyebrow">Know Before You Book</span>
+      <h2 style="margin:0;font-size:34px;">Booking Policies &amp; Venue Rules</h2>
+      <p style="margin:0;color:var(--ink-soft);font-size:16px;max-width:560px;">A clear, calm celebration starts with knowing what to expect. Please review these details before submitting your booking request below.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr));gap:20px;">
+      <div class="card" style="padding:24px;">
+        <h3 style="margin:0 0 8px;font-size:16px;">Payment &amp; Deposit</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">A 50% deposit of your full invoice total (package plus any add-ons or catering) is required to secure your date. The remaining balance is due in full 7 days before your booking. Payment plans are available — just ask us when booking.</p>
+      </div>
+      <div class="card" style="padding:24px;">
+        <h3 style="margin:0 0 8px;font-size:16px;">Cancellation</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">If you cancel less than 1 month before your booking date, R1,500 of your deposit is non-refundable. Any amount you've paid above R1,500 will be refunded.</p>
+      </div>
+      <div class="card" style="padding:24px;">
+        <h3 style="margin:0 0 8px;font-size:16px;">Time Slots</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">Standard timeslots are 3 hours. Exceeding your slot is charged at R1,500 per additional hour.</p>
+      </div>
+      <div class="card" style="padding:24px;">
+        <h3 style="margin:0 0 8px;font-size:16px;">No Smoking</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">We have a strict no-smoking policy on the premises. No alcohol is permitted either.</p>
+      </div>
+      <div class="card" style="padding:24px;">
+        <h3 style="margin:0 0 8px;font-size:16px;">No Face Paint</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">Face paint is not allowed at any booking that includes our White Jumping Castle and/or Softplay, as it permanently stains this equipment.</p>
+      </div>
+      <div class="card" style="padding:24px;">
+        <h3 style="margin:0 0 8px;font-size:16px;">Guest Limit</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">Children are limited to a maximum of 30, and adults to a maximum of 50. Please include your expected numbers in your booking request.</p>
+      </div>
+      <div class="card" style="padding:24px;">
+        <h3 style="margin:0 0 8px;font-size:16px;">Sound &amp; Music</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">No PA systems, microphones, DJs, or music are allowed. Please plan around our quiet venue setting.</p>
+      </div>
+      <div class="card" style="padding:24px;">
+        <h3 style="margin:0 0 8px;font-size:16px;">External Providers</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">If you're using external providers, 30 minutes for their setup and 30 minutes for their breakdown (including delivery and collection) comes out of your booked venue time — it is not extra time on top of your slot.</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr));gap:20px;">
+      <div class="card" style="padding:28px;">
+        <h3 style="margin:0 0 12px;font-size:17px;">Venue Rules</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--ink-soft);font-size:14px;line-height:1.9;">
+          <li>No braai or spitbraai facilities on site; food prep must be done offsite.</li>
+          <li>Guests must avoid congregating around cars, the parking area, and verges.</li>
+          <li>Standard access window: 15 minutes before and after your slot, for your own setup/pack-down.</li>
+          <li>This access window is included — the R1,500/hour overtime rate (see Time Slots above) only applies if you need time beyond your booked slot plus this window.</li>
+        </ul>
+      </div>
+      <div class="card" style="padding:28px;">
+        <h3 style="margin:0 0 12px;font-size:17px;">Find Us &amp; Park Easily</h3>
+        <ul style="margin:0 0 10px;padding-left:18px;color:var(--ink-soft);font-size:14px;line-height:1.9;">
+          <li>21 Chelsea Drive, Durban North, Durban.</li>
+          <li>Up to 15 cars can park inside the property; additional parking on the verge and surrounding areas.</li>
+        </ul>
+        <p style="margin:0;color:var(--ink-soft);font-size:13.5px;">Please be considerate of the road — park in the allocated spaces inside the property or on the verges, without blocking driveways or the road.</p>
+      </div>
+    </div>
+    <p style="margin:0;text-align:center;color:var(--ink-soft);font-size:14px;">Have a question about a policy or your event setup? Include it in your booking request below or contact us directly.</p>
+  </section>
+
+  <!-- BOOKING -->
+  <section id="booking" class="section-pad" style="display:flex;flex-direction:column;gap:36px;">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;">
+      <span class="eyebrow">Book Your Event</span>
+      <h2 style="margin:0;font-size:34px;">Let's plan your celebration</h2>
+      <p style="margin:0;color:var(--ink-soft);font-size:16px;max-width:560px;">Fill in the details below and we'll get back to you within 24 hours. We're open weekends only, 09:00–17:00, with one party per day.</p>
+    </div>
+
+    <form id="booking-form" class="card" style="padding:40px;display:flex;flex-direction:column;gap:32px;">
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <h3 style="margin:0;font-size:17px;display:flex;align-items:center;gap:10px;"><span style="background:var(--sage);color:#fff;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">1</span>Your Details</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr));gap:16px;">
+          <div class="field"><label for="bk-name">Full Name *</label><input id="bk-name" type="text" required placeholder="Jane Doe"></div>
+          <div class="field"><label for="bk-email">Email *</label><input id="bk-email" type="email" required placeholder="jane@example.com"></div>
+          <div class="field"><label for="bk-phone">Phone Number *</label><input id="bk-phone" type="tel" required placeholder="082 123 4567"></div>
+          <div class="field">
+            <label for="bk-type">Event Type *</label>
+            <select id="bk-type" required>
+              <option value="">Select event type...</option>
+              <option>Kids Birthday Party</option>
+              <option>Baby Shower</option>
+              <option>Bridal Shower</option>
+              <option>Photoshoot</option>
+              <option>Other Celebration</option>
+            </select>
+          </div>
+          <div class="field"><label for="bk-guests-kids">Number of Children</label><input id="bk-guests-kids" type="number" placeholder="25" max="30"></div>
+          <div class="field"><label for="bk-guests-adults">Number of Adults</label><input id="bk-guests-adults" type="number" placeholder="20" max="50"></div>
+        </div>
+        <p style="margin:0;color:var(--ink-soft);font-size:13px;">Maximum 30 children and 50 adults per booking.</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <h3 style="margin:0;font-size:17px;display:flex;align-items:center;gap:10px;"><span style="background:var(--sage);color:#fff;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">2</span>Pick Your Date &amp; Time</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:13px;">We're open weekends only — Saturdays &amp; Sundays, one party per day.</p>
+        <input id="bk-date" type="hidden" value="">
+        <input id="bk-date-iso" type="hidden" value="">
+        <input id="bk-time" type="hidden" value="">
+        <div style="display:flex;flex-wrap:wrap;gap:24px;">
+
+          <!-- Calendar: weekend dates only -->
+          <div style="flex:1 1 240px;min-width:220px;max-width:280px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <button type="button" id="cal-prev" aria-label="Previous month" style="background:none;border:none;cursor:pointer;color:var(--ink);padding:4px;display:flex;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <span id="cal-month-label" style="font-weight:800;font-size:14.5px;"></span>
+              <button type="button" id="cal-next" aria-label="Next month" style="background:none;border:none;cursor:pointer;color:var(--ink);padding:4px;display:flex;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+            <div id="cal-cells" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;"></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--ink-soft);">
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:11px;height:11px;border-radius:4px;background:var(--sage);display:inline-block;"></span>Selected</span>
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:11px;height:11px;border-radius:4px;background:#fff;border:1.5px solid var(--line);display:inline-block;"></span>Available</span>
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:11px;height:11px;border-radius:4px;background:var(--cream2);display:inline-block;"></span>Booked</span>
+            </div>
+          </div>
+
+          <!-- Time slots -->
+          <div style="flex:1 1 220px;min-width:220px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              <span id="time-heading" style="font-weight:800;font-size:14.5px;"></span>
+            </div>
+            <div id="time-slots" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(110px, 1fr));gap:8px;"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <input id="bk-package" type="hidden" value="">
+      <input id="bk-addons" type="hidden" value="">
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <h3 style="margin:0;font-size:17px;display:flex;align-items:center;gap:10px;"><span style="background:var(--sage);color:#fff;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">3</span>Your Selection</h3>
+        <div id="selection-summary"></div>
+        <p style="margin:0;color:var(--ink-soft);font-size:13px;">Need to change your package or add-ons? Head back up to the <a href="#packages" style="color:var(--sage-dark);font-weight:600;">Party Packages</a> section — your choices carry through automatically.</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <h3 style="margin:0;font-size:17px;display:flex;align-items:center;gap:10px;"><span style="background:var(--sage);color:#fff;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">4</span>Anything Else?</h3>
+        <div class="field"><textarea id="bk-notes" rows="4" placeholder="Tell us about your theme, special requests, dietary requirements, or any questions you have..."></textarea></div>
+      </div>
+
+      <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+        <input id="bk-terms" type="checkbox" required style="margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--sage);">
+        <span style="font-size:13.5px;color:var(--ink-soft);line-height:1.6;">I have read and agree to the <a href="#policies" style="color:var(--sage-dark);font-weight:600;">Booking Policies &amp; Venue Rules</a> above, including payment, cancellation, and venue conduct terms. *</span>
+      </label>
+
+      <button type="submit" id="bk-submit" class="btn btn-dark" style="align-self:flex-start;" disabled>Submit Booking Request</button>
+      <p id="bk-submit-note" style="margin:0;font-size:13px;color:var(--ink-soft);">This saves your request and opens your email app with it pre-filled, ready to send to us — we'll check availability and send you a quote, with EFT details for your deposit.</p>
+      <div id="bk-submitted-msg"></div>
+    </form>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="background:var(--ink);color:#fffdf8cc;padding:56px 32px 32px;">
+    <div style="max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between;">
+      <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;background:#fff;border-radius:12px;padding:6px 16px;width:fit-content;">
+          <img src="./assets/logo.png" alt="HomeTurf Events" style="height:34px;width:auto;display:block;">
+        </div>
+        <p style="font-size:14px;line-height:1.7;color:#fffdf899;max-width:300px;margin:0;">A warm, beautifully styled venue for kids' parties, baby showers, photoshoots, and the celebrations in between.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
+        <strong style="color:#fff;margin-bottom:4px;">Explore</strong>
+        <a href="#home" style="color:#fffdf899;">Home</a>
+        <a href="#gallery" style="color:#fffdf899;">Gallery</a>
+        <a href="#packages" style="color:#fffdf899;">Packages &amp; Add-Ons</a>
+        <a href="holiday-activities.html" style="color:#fffdf899;">Holiday Activities</a>
+        <a href="#policies" style="color:#fffdf899;">Policies &amp; Rules</a>
+        <a href="#booking" style="color:#fffdf899;">Book Now</a>
+        <a href="shop.html" style="color:#fffdf899;">Shop</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
+        <strong style="color:#fff;margin-bottom:4px;">Get In Touch</strong>
+        <a href="mailto:hometurfeventsdbn@gmail.com" style="color:#fffdf899;">hometurfeventsdbn@gmail.com</a>
+        <a href="tel:+27843392556" style="color:#fffdf899;">084 339 2556</a>
+        <span style="color:#fffdf899;">21 Chelsea Drive, Durban North, Durban</span>
+        <a href="https://www.instagram.com/hometurf_events" style="color:#fffdf899;">@hometurf_events</a>
+      </div>
+    </div>
+    <div style="max-width:1240px;margin:36px auto 0;border-top:1px solid #fffdf822;padding-top:20px;font-size:13px;color:#fffdf866;">
+      © 2026 HomeTurf Events. All rights reserved.
+    </div>
+  </footer>
+
+</div>
+
+<script src="./booking.js"></script>
+</body>
+</html>

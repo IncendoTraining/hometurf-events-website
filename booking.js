@@ -1,0 +1,633 @@
+// HomeTurf Events — booking page logic (plain JS, no framework)
+// Persists bookings to Supabase so a booked date/time is shown as taken for every visitor.
+
+const SUPABASE_URL = 'https://ykgsgdluushttqtmvvji.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_VrJWlNWU-ZIGcdwVLtNCxQ_allWKR1a';
+
+const state = {
+  submitted: false,
+  submitting: false,
+  submitError: '',
+  viewYear: new Date().getFullYear(),
+  viewMonth: new Date().getMonth(),
+  selectedDay: null,
+  selectedTime: null,
+  activeCategory: 'Kids Birthday',
+  selectedPackage: null,
+  selectedAddons: {},
+  termsAccepted: false,
+  bookedSlots: [], // [{booking_date:'YYYY-MM-DD', time_slot, status}]
+};
+
+const timeSlotLabels = [
+  '09:00 – 12:00', '10:00 – 13:00', '11:00 – 14:00',
+  '12:00 – 15:00', '13:00 – 16:00', '14:00 – 17:00',
+];
+const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const categories = ['Kids Birthday', 'Bridal', 'Baby Shower'];
+
+const packages = [
+  { name: 'Sprout', category: 'Kids Birthday', price: 'R 3,500', meta: '3 hours  •  Venue hire only', blurb: 'A flexible venue-only option for celebrations you are styling yourself.', includes: [
+    'If decor is done by us: 3 hours venue hire, we handle setup & breakdown',
+    'Gate opens 15 min before start, closes 15 min after your slot',
+    'Additional time charged at R1,500/hour',
+    'If using external providers: 30 min setup, 2 hours venue hire, 30 min breakdown (includes delivery & collection of all items and catering)',
+  ] },
+  { name: 'Splash', category: 'Kids Birthday', price: 'R 4,750', meta: '3 hours  •  Venue + 3 splash pools', blurb: 'A playful outdoor package with three splash pools in different sizes.', includes: [
+    'Venue hire',
+    '3 splash pools of different sizes',
+  ] },
+  { name: 'Bud', category: 'Kids Birthday', price: 'R 8,500', meta: '3 hours  •  Styled celebration', blurb: 'A beautifully styled starting point for a special celebration.', includes: [
+    '3 hours of venue time',
+    'Digital invite & A2 welcome sign',
+    'Custom single-tier cake with topper',
+    'Balloon garland',
+    'Themed 1-arch backdrop with cutout & name',
+    'Parking attendant & cleaner',
+  ] },
+  { name: 'Bloom', category: 'Kids Birthday', price: 'R 12,000', meta: '3 hours  •  Up to 20 children', blurb: 'A complete party setup with treats, styling, and thoughtful details.', includes: [
+    '3 hours of venue time',
+    'Digital invite & A2 welcome sign',
+    '20x 2D filled party packs',
+    '20x custom waters & 20x cupcakes',
+    'Custom single-tier cake',
+    'Balloon garland',
+    'Themed 2-arch backdrop with cutout & name',
+    'Parking attendant & cleaner',
+  ] },
+  { name: 'Blossom', category: 'Kids Birthday', price: 'R 19,000', meta: '3 hours  •  Up to 30 children', blurb: 'An immersive celebration with softplay, a bubble house, and custom treats.', includes: [
+    '3 hours of venue time',
+    'Digital invite & A2 welcome sign',
+    'Custom single-tier cake with topper',
+    '2 balloon garlands',
+    'Themed 3-arch backdrop with cutouts & name',
+    'Softplay setup',
+    'Bubble house with attendant',
+    '30x custom waters, 20x cake pops with custom toppers',
+    '20x 3D filled party packs',
+    'Parking attendant & cleaner',
+  ], popular: true },
+  { name: 'Wildflower', category: 'Kids Birthday', price: 'R 30,000', meta: '4 hours  •  Up to 30 children', blurb: 'Our fullest kids party experience, from planning through pack-down.', includes: [
+    '4 hours of venue time',
+    'Digital invite & A2 welcome sign',
+    'Softplay setup & bubble house with attendant',
+    'Jumping castle with balloon garland',
+    '20x 3D luxe filled party packs, 30x custom waters',
+    'Custom single-tier cake with topper, 20x themed cookies',
+    '2 large balloon garlands',
+    'Custom themed 4-arch backdrop with cutout & name',
+    '3 plinths with cake stands, custom decor & elements',
+    '15 kids table & chair setup with themed plates & cups',
+    'Bubble machine',
+    '2 hours of party planning & logistics organisation',
+    'Parking attendant & cleaner',
+  ] },
+  { name: 'Bridal', category: 'Bridal', price: 'R 6,500', meta: '3 hours  •  Venue + bridal styling', blurb: 'A softly styled bridal celebration with the essentials covered.', includes: [
+    '3 hours venue hire',
+    'Digital invite & welcome sign',
+    'Themed backdrop & balloon garland',
+    'Bridal sash',
+  ] },
+  { name: 'Bridal 2.0', category: 'Bridal', price: 'R 16,500', meta: '3 hours  •  Full bridal setup', blurb: 'An elevated bridal package with treats, games, and photobooth details.', includes: [
+    '3 hours venue hire',
+    'Digital invite & welcome sign',
+    'Themed backdrop & balloon garland',
+    'Bridal sash',
+    'Cake, cake topper, 12 cupcakes & 6 cupcake toppers',
+    'Printed game, food & drinks signs',
+    'Photobooth props & a chair for the bride',
+    '4x large quiches',
+  ] },
+  { name: 'Baby', category: 'Baby Shower', price: 'R 6,500', meta: '3 hours  •  Venue + baby-shower styling', blurb: 'A welcoming baby shower setup with a fresh, thoughtful feel.', includes: [
+    '3 hours venue hire',
+    'Digital invite & welcome sign',
+    'Themed backdrop & balloon garland',
+    'Flowers as decor',
+  ] },
+  { name: 'Baby 2.0', category: 'Baby Shower', price: 'R 16,500', meta: '3 hours  •  Full baby-shower setup', blurb: 'A complete baby shower with treats, games, decor, and a Momosa bar.', includes: [
+    '3 hours venue hire',
+    'Digital invite & welcome sign',
+    'Themed backdrop, balloon garland & themed decor',
+    'Cake, cake topper, 12 cupcakes & 6 cupcake toppers',
+    'Printed game, food & drinks signs, thank-you sign',
+    '"Momosa" bar setup',
+    '4x large quiches',
+  ] },
+];
+
+const addonGroups = [
+  { group: 'Party Add On', items: [
+    { id: 'photography', label: 'Photography (2hrs, HomeTurf Media)', note: 'R3,000' },
+    { id: 'video', label: 'Video — 2min highlight (2hrs, HomeTurf Media)', note: 'R3,000' },
+    { id: 'child_minder', label: 'Child Minder', note: 'R500' },
+  ]},
+  { group: 'Decor Add On', items: [
+    { id: 'party_boxes_2d', label: '2D Party Boxes', note: 'Quote on request' },
+    { id: 'party_boxes_3d', label: '3D Party Boxes', note: 'Quote on request' },
+    { id: 'balloons', label: 'Balloons', note: 'Quote on request' },
+    { id: 'custom_signs', label: 'Custom Signs (A0–A5)', note: 'Quote on request' },
+    { id: 'personalized_cups', label: 'Personalized Cups (Packs of 10)', note: 'Quote on request' },
+    { id: 'personalized_plates', label: 'Personalized Plates (Packs of 10)', note: 'Quote on request' },
+    { id: 'letter_3d', label: '3D Letter Custom to Theme', note: 'Quote on request' },
+    { id: 'milkshake_labels', label: 'Milkshake/Water Labels', note: 'Quote on request' },
+    { id: 'bunting_3d_hb', label: '3D Happy Birthday Bunting', note: 'Quote on request' },
+    { id: 'bunting_3d_theme', label: '3D Theme Bunting', note: 'Quote on request' },
+    { id: 'bunting_print_hb', label: 'Printed Happy Birthday Bunting', note: 'Quote on request' },
+    { id: 'bunting_print_theme', label: 'Printed Theme Bunting', note: 'Quote on request' },
+    { id: 'party_hat', label: 'Custom Party Hat/Crown', note: 'Quote on request' },
+    { id: 'tented_food_cards', label: 'Tented Food Cards (10)', note: 'Quote on request' },
+    { id: 'straws_cutouts', label: 'Straws with Theme Cutouts (10)', note: 'Quote on request' },
+    { id: 'thank_you_cards', label: 'Thank You Cards (10)', note: 'Quote on request' },
+    { id: 'photo_booth_props', label: 'Photo Booth Props', note: 'Quote on request' },
+    { id: 'custom_backdrop', label: 'Custom Party Backdrop', note: 'Quote on request' },
+    { id: 'cutouts_a1', label: 'A1 Party Cutouts (To Buy)', note: 'Quote on request' },
+    { id: 'placemats_a3', label: 'Custom A3 Placemats', note: 'Quote on request' },
+    { id: 'countdown_photo', label: '12 Month Themed Photo Countdown', note: 'Quote on request' },
+    { id: 'bubble_machine', label: 'Bubble Machine', note: 'Quote on request' },
+    { id: 'custom_decor_elements', label: 'Custom Decor & Elements', note: 'Quote on request' },
+  ]},
+  { group: 'Furniture Add On', items: [
+    { id: 'trestle_folding', label: 'Kids Folding Trestle Table (1.2m x 60cm)', note: 'R200' },
+    { id: 'trestle_white', label: 'Kids White Wooden Trestle Table (1.8m x 75cm)', note: 'R400' },
+    { id: 'chairs_tiffany', label: 'Kids Tiffany/Crossback/Wimbledon/Mammut Chairs', note: 'R40' },
+    { id: 'chairs_ghost', label: 'Kids Clear Ghost Chairs/Metal Bow Chairs', note: 'R50' },
+    { id: 'candy_cart', label: 'Small Candy Cart', note: 'R750' },
+    { id: 'box_stand', label: 'A-Frame Party Box Stand', note: 'R400' },
+    { id: 'plinths_cake_stands', label: 'Plinths with Cake Stands', note: 'Quote on request' },
+  ]},
+  { group: 'Catering Add On', items: [
+    { id: 'custom_cake', label: 'Custom Cake', note: 'From R1,500' },
+    { id: 'custom_cookies', label: 'Custom Cookies', note: 'R45/cookie' },
+    { id: 'cupcakes', label: 'Cupcakes', note: 'R25/cupcake' },
+    { id: 'cake_topper_3d', label: '3D Cake Topper', note: 'R350' },
+    { id: 'adult_catering', label: "Adult's Food Catering", note: 'POR' },
+    { id: 'kids_catering', label: "Children's Food Catering", note: 'POR' },
+    { id: 'barista_cash', label: 'Barista Station — Cash Bar', note: 'R1,700' },
+    { id: 'barista_30', label: 'Barista Station — 30 Cups Included', note: 'R2,700' },
+    { id: 'barista_50', label: 'Barista Station — 50 Cups Included', note: 'R3,350' },
+    { id: 'momosa_bar', label: '"Momosa" Bar Setup', note: 'Quote on request' },
+  ]},
+  { group: 'Activity Add On', items: [
+    { id: 'jumping_castle', label: 'Jumping Castle', note: 'R1,500' },
+    { id: 'bubble_house', label: 'Bubble House (incl. 100 theme balloons)', note: 'R2,500' },
+    { id: 'soft_play', label: 'Soft Play', note: 'R1,250' },
+    { id: 'jewellery_making', label: 'Jewellery Making', note: 'POR' },
+    { id: 'kids_makeup', label: 'Kids Makeup Class', note: 'POR' },
+    { id: 'bunny_petting', label: 'Bunny Petting', note: 'R3,500' },
+    { id: 'sensory_play', label: 'Themed Sensory Play', note: 'POR' },
+    { id: 'splash_large', label: 'Water Play Inflatable Pool (Large)', note: 'R750' },
+    { id: 'splash_medium', label: 'Water Play Inflatable Pool (Medium)', note: 'R500' },
+    { id: 'extra_venue_time', label: 'Extra Venue Time (per hour)', note: 'R1,500' },
+  ]},
+];
+const addonDefs = addonGroups.flatMap((g) => g.items);
+
+// Which add-on ids come bundled free with each package (auto-ticked + locked so guests don't double-pick/pay)
+const packageIncludedAddons = {
+  Sprout: [],
+  Splash: ['splash_medium', 'splash_large'],
+  Bud: ['balloons', 'custom_backdrop', 'custom_cake'],
+  Bloom: ['party_boxes_2d', 'milkshake_labels', 'balloons', 'custom_backdrop', 'custom_cake', 'cupcakes'],
+  Blossom: ['soft_play', 'bubble_house', 'milkshake_labels', 'balloons', 'custom_backdrop', 'party_boxes_3d', 'custom_cake'],
+  Wildflower: ['soft_play', 'bubble_house', 'jumping_castle', 'party_boxes_3d', 'milkshake_labels', 'balloons', 'custom_backdrop', 'custom_cake', 'custom_cookies', 'trestle_folding', 'chairs_tiffany', 'plinths_cake_stands', 'custom_decor_elements', 'bubble_machine'],
+  Bridal: ['custom_backdrop', 'balloons'],
+  'Bridal 2.0': ['custom_backdrop', 'balloons', 'custom_cake', 'cake_topper_3d', 'cupcakes', 'photo_booth_props'],
+  Baby: ['custom_backdrop', 'balloons'],
+  'Baby 2.0': ['custom_backdrop', 'balloons', 'custom_decor_elements', 'custom_cake', 'cake_topper_3d', 'cupcakes', 'barista_cash', 'momosa_bar'],
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function isoDate(year, month, day) {
+  const mm = String(month + 1).padStart(2, '0');
+  const dd = String(day).padStart(2, '0');
+  return `${year}-${mm}-${dd}`;
+}
+
+function render() {
+  renderSelectedBanner();
+  renderCategories();
+  renderPackageCards();
+  renderAddonGroups();
+  renderCalendar();
+  renderTimeSlots();
+  renderSelectionSummary();
+  renderSubmitState();
+  syncHiddenFields();
+}
+
+function renderSelectedBanner() {
+  const el = document.getElementById('pkg-selected-banner');
+  if (!state.selectedPackage) { el.innerHTML = ''; return; }
+  const pkg = packages.find((p) => p.name === state.selectedPackage);
+  const label = pkg ? `${pkg.name} — ${pkg.price}` : state.selectedPackage;
+  el.innerHTML = `
+    <div class="card" style="padding:18px 24px;background:var(--sage);color:#fff;border:none;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;text-align:center;">
+      <span style="font-weight:700;font-size:14.5px;">✓ ${escapeHtml(label)} selected</span>
+      <span style="font-size:13.5px;opacity:.9;">Have a look at the add-ons and policies below, then confirm everything in the booking form.</span>
+    </div>`;
+}
+
+function renderCategories() {
+  const el = document.getElementById('pkg-categories');
+  el.innerHTML = '';
+  categories.forEach((cat) => {
+    const isActive = cat === state.activeCategory;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = cat;
+    btn.style.cssText = `padding:10px 20px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;background:${isActive ? 'var(--sage)' : '#fff'};color:${isActive ? '#fff' : 'var(--ink)'};border:1.5px solid ${isActive ? 'var(--sage)' : 'var(--line)'};`;
+    btn.addEventListener('click', () => { state.activeCategory = cat; render(); });
+    el.appendChild(btn);
+  });
+}
+
+function renderPackageCards() {
+  const el = document.getElementById('pkg-cards');
+  el.innerHTML = '';
+  const visible = packages.filter((p) => p.category === state.activeCategory);
+  visible.forEach((p) => {
+    const isPopular = !!p.popular;
+    const isSelected = state.selectedPackage === p.name;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cssText = `padding:28px;display:flex;flex-direction:column;gap:14px;position:relative;${isPopular ? 'border:2px solid var(--sage);' : ''}`;
+    const includesHtml = p.includes.map((t) => `<li style="margin-bottom:3px;">${escapeHtml(t)}</li>`).join('');
+    const btnLabel = isSelected ? 'Selected ✓' : 'Select ' + p.name;
+    const btnStyle = `margin-top:auto;display:inline-flex;justify-content:center;align-items:center;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;border:none;${isSelected ? 'background:var(--sage-dark);color:#fff;' : (isPopular ? 'background:var(--sage);color:#fff;' : 'background:var(--ink);color:#fff;')}`;
+    card.innerHTML = `
+      ${isPopular ? '<span style="position:absolute;top:-13px;left:28px;background:var(--sage);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 14px;border-radius:999px;">MOST POPULAR</span>' : ''}
+      <h3 style="margin:6px 0 0;font-size:20px;">${escapeHtml(p.name)}</h3>
+      <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.5;">${escapeHtml(p.blurb)}</p>
+      <span style="font-size:26px;font-weight:800;">${escapeHtml(p.price)}</span>
+      <span style="font-size:13px;color:var(--ink-soft);">${escapeHtml(p.meta)}</span>
+      <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-soft);line-height:1.65;">${includesHtml}</ul>
+      <button type="button" style="${btnStyle}">${escapeHtml(btnLabel)}</button>
+    `;
+    card.querySelector('button').addEventListener('click', () => pickPackage(p.name));
+    el.appendChild(card);
+  });
+}
+
+function pickPackage(name) {
+  if (state.selectedPackage === name) {
+    state.selectedPackage = null;
+    render();
+    return;
+  }
+  const included = packageIncludedAddons[name] || [];
+  included.forEach((id) => { state.selectedAddons[id] = true; });
+  state.selectedPackage = name;
+  render();
+}
+
+function toggleAddon(id) {
+  const included = packageIncludedAddons[state.selectedPackage] || [];
+  if (included.includes(id)) return;
+  state.selectedAddons[id] = !state.selectedAddons[id];
+  render();
+}
+
+function renderAddonGroups() {
+  const el = document.getElementById('addon-groups');
+  el.innerHTML = '';
+  const includedIds = packageIncludedAddons[state.selectedPackage] || [];
+  addonGroups.forEach((grp) => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px;';
+    const heading = document.createElement('h4');
+    heading.style.cssText = 'margin:0;font-size:14.5px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;';
+    heading.textContent = grp.group;
+    wrap.appendChild(heading);
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;';
+    grp.items.forEach((a) => {
+      const isIncluded = includedIds.includes(a.id);
+      const isOn = isIncluded || !!state.selectedAddons[a.id];
+      let bg = '#fff', border = 'var(--line)', textColor = 'var(--ink)', cursor = 'pointer';
+      if (isIncluded) { bg = 'var(--sage-dark)'; border = 'var(--sage-dark)'; textColor = '#fff'; cursor = 'default'; }
+      else if (isOn) { border = 'var(--sage)'; }
+      const boxStyle = `width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:${isIncluded ? 'var(--sage-dark)' : '#fff'};background:${isIncluded ? '#fff' : (isOn ? 'var(--sage)' : 'transparent')};border:1.5px solid ${isIncluded ? '#fff' : (isOn ? 'var(--sage)' : 'var(--line)')};`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = `display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;cursor:${cursor};background:${bg};border:1.5px solid ${border};color:${textColor};`;
+      btn.innerHTML = `<span style="${boxStyle}">${isOn ? '✓' : ''}</span>${escapeHtml(a.label)} <span style="opacity:.85;font-weight:400;">· ${escapeHtml(isIncluded ? 'Included in package' : a.note)}</span>`;
+      btn.addEventListener('click', () => toggleAddon(a.id));
+      row.appendChild(btn);
+    });
+    wrap.appendChild(row);
+    el.appendChild(wrap);
+  });
+}
+
+function prevMonth() {
+  state.viewMonth -= 1;
+  if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear -= 1; }
+  state.selectedDay = null;
+  state.selectedTime = null;
+  render();
+}
+function nextMonth() {
+  state.viewMonth += 1;
+  if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear += 1; }
+  state.selectedDay = null;
+  state.selectedTime = null;
+  render();
+}
+
+function isSlotBooked(dateIso, timeLabel) {
+  return state.bookedSlots.some((b) => b.booking_date === dateIso && (timeLabel ? b.time_slot === timeLabel : true));
+}
+function isDayFullyBooked(dateIso) {
+  // A day counts as "Booked" on the calendar once every time slot for it has a row
+  // (any non-cancelled status). If only some slots are taken it still shows Available,
+  // and the taken slots are disabled individually in the time-slot list.
+  const takenLabels = new Set(state.bookedSlots.filter((b) => b.booking_date === dateIso).map((b) => b.time_slot));
+  return timeSlotLabels.every((label) => takenLabels.has(label));
+}
+
+function pickDay(day, isPast, isBooked) {
+  if (isPast || isBooked) return;
+  state.selectedDay = day;
+  state.selectedTime = null;
+  render();
+}
+function pickTime(label, disabled) {
+  if (state.selectedDay == null || disabled) return;
+  state.selectedTime = label;
+  render();
+}
+
+function renderCalendar() {
+  document.getElementById('cal-month-label').textContent = `${monthNames[state.viewMonth]} ${state.viewYear}`;
+  const el = document.getElementById('cal-cells');
+  el.innerHTML = '';
+  const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+  const todayD = new Date();
+  todayD.setHours(0, 0, 0, 0);
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateObj = new Date(state.viewYear, state.viewMonth, d);
+    const dow = dateObj.getDay();
+    if (dow !== 0 && dow !== 6) continue;
+    const dateIso = isoDate(state.viewYear, state.viewMonth, d);
+    const isPast = dateObj < todayD;
+    const isBooked = isDayFullyBooked(dateIso);
+    const isSelected = state.selectedDay === d;
+    const bookable = !isPast && !isBooked;
+    let bg = '#fff', border = '1.5px solid var(--line)', color = 'var(--ink)', cursor = 'pointer', opacity = '1';
+    if (isPast) { bg = 'var(--cream)'; color = 'var(--ink-soft)'; cursor = 'default'; opacity = '.5'; }
+    if (isBooked) { bg = 'var(--cream2)'; color = 'var(--ink-soft)'; cursor = 'not-allowed'; opacity = '.7'; }
+    if (isSelected) { bg = 'var(--sage)'; border = '1.5px solid var(--sage)'; color = '#fff'; opacity = '1'; }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.disabled = !bookable;
+    btn.setAttribute('aria-pressed', String(isSelected));
+    btn.style.cssText = `padding:10px 4px;border-radius:10px;font-size:13.5px;font-weight:700;background:${bg};border:${border};color:${color};cursor:${cursor};opacity:${opacity};line-height:1.3;`;
+    btn.textContent = `${weekdayNames[dow]} ${d}`;
+    btn.addEventListener('click', () => pickDay(d, isPast, isBooked));
+    el.appendChild(btn);
+  }
+}
+
+function renderTimeSlots() {
+  const headingEl = document.getElementById('time-heading');
+  headingEl.textContent = state.selectedDay == null ? 'Select a date first' : `Available times — ${monthNames[state.viewMonth]} ${state.selectedDay}`;
+  const el = document.getElementById('time-slots');
+  el.innerHTML = '';
+  const dateIso = state.selectedDay != null ? isoDate(state.viewYear, state.viewMonth, state.selectedDay) : null;
+  timeSlotLabels.forEach((label) => {
+    const noDaySelected = state.selectedDay == null;
+    const taken = dateIso ? isSlotBooked(dateIso, label) : false;
+    const disabled = noDaySelected || taken;
+    const isSelected = state.selectedTime === label;
+    let bg = '#fff', border = '1.5px solid var(--line)', color = 'var(--ink)', cursor = 'pointer', opacity = '1';
+    if (disabled) { bg = 'var(--cream2)'; color = 'var(--ink-soft)'; cursor = 'not-allowed'; opacity = '.6'; }
+    if (isSelected) { bg = 'var(--sage)'; border = '1.5px solid var(--sage)'; color = '#fff'; opacity = '1'; }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.disabled = disabled;
+    btn.style.cssText = `padding:9px 8px;border-radius:9px;font-size:12.5px;font-weight:600;background:${bg};border:${border};color:${color};cursor:${cursor};opacity:${opacity};`;
+    btn.textContent = taken ? label + ' (Booked)' : label;
+    btn.addEventListener('click', () => pickTime(label, disabled));
+    el.appendChild(btn);
+  });
+}
+
+function idToLabel(id) {
+  const a = addonDefs.find((x) => x.id === id);
+  return a ? a.label : id;
+}
+
+function renderSelectionSummary() {
+  const el = document.getElementById('selection-summary');
+  const includedIds = packageIncludedAddons[state.selectedPackage] || [];
+  const selectedAddonIds = Object.keys(state.selectedAddons).filter((k) => state.selectedAddons[k]);
+  const extraAddonLabels = selectedAddonIds.filter((id) => !includedIds.includes(id)).map(idToLabel);
+  const includedAddonLabels = includedIds.map(idToLabel);
+  const hasSelection = !!(state.selectedPackage || selectedAddonIds.length || includedIds.length || state.selectedDay != null);
+
+  const rows = [];
+  if (state.selectedPackage) {
+    const pkg = packages.find((p) => p.name === state.selectedPackage);
+    rows.push({ label: 'Package', value: pkg ? `${pkg.name} — ${pkg.price}` : state.selectedPackage });
+  }
+  if (state.selectedDay != null) {
+    rows.push({ label: 'Date & Time', value: `${monthNames[state.viewMonth]} ${state.selectedDay}${state.selectedTime ? ', ' + state.selectedTime : ' (time not picked yet)'}` });
+  }
+  if (includedAddonLabels.length) rows.push({ label: 'Included Add-Ons', value: includedAddonLabels.join(', ') });
+  if (extraAddonLabels.length) rows.push({ label: 'Extra Add-Ons', value: extraAddonLabels.join(', ') });
+
+  if (!hasSelection) {
+    el.innerHTML = `<div class="card" style="padding:20px 24px;background:var(--cream2);border:none;"><span style="font-size:13.5px;color:var(--ink-soft);">No package or add-ons picked yet.</span></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="card" style="padding:22px 24px;background:var(--cream2);border:none;display:flex;flex-direction:column;gap:14px;">
+    ${rows.map((row) => `
+      <div style="display:flex;flex-direction:column;gap:3px;">
+        <span style="font-size:11.5px;font-weight:800;color:var(--sage-dark);text-transform:uppercase;letter-spacing:.05em;">${escapeHtml(row.label)}</span>
+        <span style="font-size:14px;color:var(--ink);line-height:1.5;">${escapeHtml(row.value)}</span>
+      </div>`).join('')}
+  </div>`;
+}
+
+function syncHiddenFields() {
+  const includedIds = packageIncludedAddons[state.selectedPackage] || [];
+  const selectedAddonIds = Object.keys(state.selectedAddons).filter((k) => state.selectedAddons[k]);
+  const extraAddonLabels = selectedAddonIds.filter((id) => !includedIds.includes(id)).map(idToLabel);
+  const includedAddonLabels = includedIds.map(idToLabel);
+  const addonsLabel = [
+    includedAddonLabels.length ? 'Included with package: ' + includedAddonLabels.join(', ') : '',
+    extraAddonLabels.length ? 'Extra add-ons requested: ' + extraAddonLabels.join(', ') : '',
+  ].filter(Boolean).join(' | ');
+  const pkg = packages.find((p) => p.name === state.selectedPackage);
+  const pkgLabel = pkg ? `${pkg.name} — ${pkg.price}` : (state.selectedPackage || '');
+
+  document.getElementById('bk-package').value = pkgLabel;
+  document.getElementById('bk-addons').value = addonsLabel;
+  document.getElementById('bk-date').value = state.selectedDay != null ? `${monthNames[state.viewMonth]} ${state.selectedDay}, ${state.viewYear}` : '';
+  document.getElementById('bk-date-iso').value = state.selectedDay != null ? isoDate(state.viewYear, state.viewMonth, state.selectedDay) : '';
+  document.getElementById('bk-time').value = state.selectedTime || '';
+}
+
+function renderSubmitState() {
+  const btn = document.getElementById('bk-submit');
+  const canSubmit = state.termsAccepted && !state.submitting;
+  btn.disabled = !canSubmit;
+  btn.textContent = state.submitting ? 'Submitting…' : 'Submit Booking Request';
+
+  const msgEl = document.getElementById('bk-submitted-msg');
+  if (state.submitError) {
+    msgEl.innerHTML = `<span style="color:#b34747;font-weight:700;">${escapeHtml(state.submitError)}</span>`;
+  } else if (state.submitted) {
+    msgEl.innerHTML = `<span style="color:var(--sage-dark);font-weight:700;">Thanks — your request is in! Your email app should also be open with it pre-filled, ready to send.</span>`;
+  } else {
+    msgEl.innerHTML = '';
+  }
+}
+
+// ---- Supabase wiring ----
+
+async function fetchBookedSlots() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_booked_slots`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        // Publishable keys are not JWTs: send only on apikey, never as a Bearer token
+        // (Supabase rejects "Authorization: Bearer sb_publishable_..." with Invalid JWT).
+        'apikey': SUPABASE_KEY,
+      },
+      body: JSON.stringify({}),
+    });
+    if (!res.ok) throw new Error('Failed to load booked slots: ' + res.status);
+    const data = await res.json();
+    state.bookedSlots = Array.isArray(data) ? data : [];
+  } catch (err) {
+    // If this fails (offline, etc.) we fall back to showing everything as available
+    // rather than blocking the whole page — booking still goes through the insert,
+    // and we re-check availability server-side isn't enforced here, so this is best-effort.
+    console.warn('Could not load booked slots', err);
+    state.bookedSlots = [];
+  }
+  render();
+}
+
+async function submitBooking(fields) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      // Publishable keys are not JWTs: send only on apikey, never as a Bearer token
+      // (Supabase rejects "Authorization: Bearer sb_publishable_..." with Invalid JWT).
+      'apikey': SUPABASE_KEY,
+      'Prefer': 'return=minimal',
+    },
+    body: JSON.stringify(fields),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error('Booking insert failed: ' + res.status + ' ' + text);
+  }
+}
+
+function initEvents() {
+  document.getElementById('cal-prev').addEventListener('click', prevMonth);
+  document.getElementById('cal-next').addEventListener('click', nextMonth);
+  document.getElementById('bk-terms').addEventListener('change', (e) => {
+    state.termsAccepted = !!e.target.checked;
+    renderSubmitState();
+  });
+
+  document.getElementById('booking-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!state.termsAccepted || state.submitting) return;
+
+    const form = e.target;
+    const val = (id) => {
+      const el = form.querySelector('#' + id);
+      return el ? el.value.trim() : '';
+    };
+    const name = val('bk-name');
+    const email = val('bk-email');
+    const phone = val('bk-phone');
+    const type = val('bk-type');
+    const guestsKids = val('bk-guests-kids');
+    const guestsAdults = val('bk-guests-adults');
+    const date = val('bk-date');
+    const dateIso = val('bk-date-iso');
+    const time = val('bk-time');
+    const pkg = val('bk-package');
+    const addons = val('bk-addons');
+    const notes = val('bk-notes');
+
+    if (!dateIso || !time) {
+      state.submitError = 'Please pick a date and time slot before submitting.';
+      renderSubmitState();
+      return;
+    }
+
+    state.submitting = true;
+    state.submitError = '';
+    renderSubmitState();
+
+    try {
+      await submitBooking({
+        booking_date: dateIso,
+        time_slot: time,
+        status: 'pending',
+        full_name: name,
+        email: email,
+        phone: phone,
+        event_type: type || null,
+        guests_kids: guestsKids ? parseInt(guestsKids, 10) : null,
+        guests_adults: guestsAdults ? parseInt(guestsAdults, 10) : null,
+        package_label: pkg || null,
+        addons_label: addons || null,
+        notes: notes || null,
+      });
+
+      const lines = [
+        'New booking request from the HomeTurf website:',
+        '',
+        'Name: ' + (name || '-'),
+        'Email: ' + (email || '-'),
+        'Phone: ' + (phone || '-'),
+        'Event type: ' + (type || '-'),
+        'Number of children: ' + (guestsKids || '-'),
+        'Number of adults: ' + (guestsAdults || '-'),
+        'Preferred date: ' + (date || '-'),
+        'Time slot: ' + (time || '-'),
+        'Package: ' + (pkg || '-'),
+        'Add-ons requested: ' + (addons || 'None'),
+        '',
+        'Notes:',
+        notes || '(none)',
+      ];
+      const subject = 'Booking Request' + (name ? ' — ' + name : '') + (date ? ' — ' + date : '');
+      const body = lines.join('\n');
+      const mailto = 'mailto:hometurfeventsdbn@gmail.com'
+        + '?subject=' + encodeURIComponent(subject)
+        + '&body=' + encodeURIComponent(body);
+
+      state.submitting = false;
+      state.submitted = true;
+      // Re-fetch booked slots so the just-booked slot shows as taken right away
+      await fetchBookedSlots();
+      renderSubmitState();
+      window.location.href = mailto;
+    } catch (err) {
+      console.error(err);
+      state.submitting = false;
+      state.submitError = "Sorry, something went wrong saving your request — please email us directly at hometurfeventsdbn@gmail.com so we don't miss it.";
+      renderSubmitState();
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initEvents();
+  render();
+  fetchBookedSlots();
+});

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeTurf Events — Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sage-dark:#6b7a63; --sage:#8a9a7e; --sage-light:#a7b09e;
+    --cream:#faf8f3; --cream2:#f3efe6;
+    --tan:#e8d9b8; --ink:#2b2e27; --ink-soft:#5c6155;
+    --line:#e3ddd0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);}
+  h1,h2,h3{font-weight:800;letter-spacing:-0.01em;}
+  a{color:inherit;text-decoration:none;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:15px 30px;border-radius:999px;font-weight:700;font-size:15px;border:none;cursor:pointer;}
+  .btn-dark{background:var(--ink);color:var(--cream);}
+  .btn-cream{background:var(--cream);color:var(--ink);}
+  .navlink{font-weight:600;font-size:14.5px;color:var(--ink);opacity:.8;}
+  .navlink:hover{opacity:1;}
+  .card{background:#fff;border-radius:22px;border:1px solid var(--line);}
+  .section-pad{padding:70px 32px;max-width:1240px;margin:0 auto;width:100%;box-sizing:border-box;}
+</style>
+</head>
+<body>
+
+<div style="width:100%;display:flex;flex-direction:column;background:var(--cream);">
+
+  <div style="background:linear-gradient(160deg,var(--sage-light) 0%,var(--sage) 45%,var(--sage-dark) 100%);">
+    <nav style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:22px 32px;max-width:1240px;margin:0 auto;box-sizing:border-box;">
+      <a href="index.html" style="display:flex;align-items:center;background:#fff;border-radius:999px;padding:6px 20px 6px 10px;" aria-label="HomeTurf Events home">
+        <img src="./assets/logo.png" alt="HomeTurf Events" style="height:40px;width:auto;display:block;">
+      </a>
+      <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:center;">
+        <a class="navlink" href="index.html#home" style="color:#fff;">Home</a>
+        <a class="navlink" href="index.html#gallery" style="color:#fff;">Gallery</a>
+        <a class="navlink" href="index.html#packages" style="color:#fff;">Packages</a>
+        <a class="navlink" href="index.html#booking" style="color:#fff;">Book Now</a>
+        <a class="navlink" href="index.html#policies" style="color:#fff;">Policies</a>
+        <a href="index.html#booking" class="btn btn-cream" style="padding:10px 22px;font-size:14px;">Book Your Event</a>
+      </div>
+    </nav>
+    <div style="padding:50px 32px 70px;max-width:760px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;">
+      <span style="font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.85;">HomeTurf Shop</span>
+      <h1 style="margin:0;font-size:42px;line-height:1.15;color:#fff;">Take a little HomeTurf magic home</h1>
+      <p style="margin:0;font-size:16px;line-height:1.6;color:#fffdf8cc;max-width:560px;">Custom art books and gifts, made to keep the memories from your visit going long after the party ends.</p>
+    </div>
+  </div>
+
+  <section class="section-pad">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr));gap:22px;">
+
+      <div class="card" style="overflow:hidden;">
+        <div style="aspect-ratio:1/1;background:linear-gradient(160deg,var(--sage-light),var(--sage-dark));display:flex;align-items:center;justify-content:center;">
+          <svg width="38%" height="38%" viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="20" y="15" width="60" height="70" rx="4" fill="#ffffff44"/><line x1="30" y1="30" x2="70" y2="30" stroke="#fff" stroke-width="3"/><line x1="30" y1="42" x2="70" y2="42" stroke="#fff" stroke-width="3"/><line x1="30" y1="54" x2="55" y2="54" stroke="#fff" stroke-width="3"/></svg>
+        </div>
+        <div style="padding:24px;">
+          <h3 style="margin:0 0 6px;font-size:17px;">Custom Art Books</h3>
+          <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">Keepsake books featuring your child's own artwork from our sessions.</p>
+        </div>
+      </div>
+
+      <div class="card" style="overflow:hidden;">
+        <div style="aspect-ratio:1/1;background:linear-gradient(160deg,var(--tan),#b4854a);display:flex;align-items:center;justify-content:center;">
+          <svg width="38%" height="38%" viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="55" r="30" fill="#ffffff44"/><rect x="42" y="18" width="16" height="16" rx="3" fill="#ffffff77"/></svg>
+        </div>
+        <div style="padding:24px;">
+          <h3 style="margin:0 0 6px;font-size:17px;">Gift Sets</h3>
+          <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">Thoughtfully put together gifts for little ones and the grown-ups who love them.</p>
+        </div>
+      </div>
+
+      <div class="card" style="overflow:hidden;">
+        <div style="aspect-ratio:1/1;background:linear-gradient(160deg,#c9d4c4,#8fa088);display:flex;align-items:center;justify-content:center;">
+          <svg width="38%" height="38%" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M30 70 L50 20 L70 70 Z" fill="#ffffff44"/><circle cx="50" cy="55" r="6" fill="#fff"/></svg>
+        </div>
+        <div style="padding:24px;">
+          <h3 style="margin:0 0 6px;font-size:17px;">Party Favours</h3>
+          <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.6;">Small treats and take-home crafts to extend the celebration.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section-pad" style="padding-top:0;">
+    <div class="card" style="background:var(--ink);border:none;color:var(--cream);padding:44px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;">
+      <h2 style="margin:0;font-size:24px;color:#fff;">Browse the full HomeTurf Shop</h2>
+      <p style="margin:0;color:#fffdf8cc;max-width:460px;">See the full range of custom art books and gifts and order online.</p>
+      <a href="https://www.hometurfevents.com/pages/hometurf-shop" class="btn btn-cream">Shop Online</a>
+    </div>
+  </section>
+
+  <footer style="background:var(--ink);color:#fffdf8cc;padding:48px 32px 32px;">
+    <div style="max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;">
+      <div style="flex:1 1 260px;">
+        <div style="display:flex;align-items:center;background:#fff;border-radius:12px;padding:6px 16px;width:fit-content;">
+          <img src="./assets/logo.png" alt="HomeTurf Events" style="height:34px;width:auto;display:block;">
+        </div>
+        <p style="font-size:14px;line-height:1.7;color:#fffdf899;max-width:280px;margin-top:10px;">21 Chelsea Drive, Durban North. Kids' parties, venue hire and family-friendly activities.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
+        <strong style="color:#fff;margin-bottom:4px;">Explore</strong>
+        <a href="index.html#packages" style="color:#fffdf899;">Packages</a>
+        <a href="index.html#booking" style="color:#fffdf899;">Book Now</a>
+        <a href="holiday-activities.html" style="color:#fffdf899;">Holiday Activities</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
+        <strong style="color:#fff;margin-bottom:4px;">Contact</strong>
+        <a href="tel:+27843392556" style="color:#fffdf899;">084 339 2556</a>
+        <a href="mailto:hometurfeventsdbn@gmail.com" style="color:#fffdf899;">hometurfeventsdbn@gmail.com</a>
+      </div>
+    </div>
+    <div style="max-width:1240px;margin:32px auto 0;border-top:1px solid #fffdf822;padding-top:20px;font-size:13px;color:#fffdf866;">
+      © 2026 HomeTurf Events, Durban
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
