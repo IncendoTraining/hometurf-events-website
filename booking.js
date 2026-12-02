@@ -18,6 +18,7 @@ const state = {
   // a bigger package, or add extras on top, from there.
   selectedPackage: 'Sprout',
   selectedAddons: {},
+  openAddonGroups: {}, // { [groupName]: true } — which accordion sections are expanded
   termsAccepted: false,
   bookedSlots: [], // [{booking_date:'YYYY-MM-DD', time_slot, status}]
 };
@@ -293,34 +294,56 @@ function toggleAddon(id) {
   render();
 }
 
+function toggleAddonGroup(groupName) {
+  state.openAddonGroups[groupName] = !state.openAddonGroups[groupName];
+  render();
+}
+
 function renderAddonGroups() {
   const el = document.getElementById('addon-groups');
   el.innerHTML = '';
   const includedIds = packageIncludedAddons[state.selectedPackage] || [];
   addonGroups.forEach((grp) => {
+    const selectedCount = grp.items.filter((a) => includedIds.includes(a.id) || !!state.selectedAddons[a.id]).length;
+    const isOpen = !!state.openAddonGroups[grp.group];
+
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px;';
-    const heading = document.createElement('h4');
-    heading.style.cssText = 'margin:0;font-size:14.5px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;';
-    heading.textContent = grp.group;
-    wrap.appendChild(heading);
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;';
-    grp.items.forEach((a) => {
-      const isIncluded = includedIds.includes(a.id);
-      const isOn = isIncluded || !!state.selectedAddons[a.id];
-      let bg = '#fff', border = 'var(--line)', textColor = 'var(--ink)', cursor = 'pointer';
-      if (isIncluded) { bg = 'var(--sage-dark)'; border = 'var(--sage-dark)'; textColor = '#fff'; cursor = 'default'; }
-      else if (isOn) { border = 'var(--sage)'; }
-      const boxStyle = `width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:${isIncluded ? 'var(--sage-dark)' : '#fff'};background:${isIncluded ? '#fff' : (isOn ? 'var(--sage)' : 'transparent')};border:1.5px solid ${isIncluded ? '#fff' : (isOn ? 'var(--sage)' : 'var(--line)')};`;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.style.cssText = `display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;cursor:${cursor};background:${bg};border:1.5px solid ${border};color:${textColor};`;
-      btn.innerHTML = `<span style="${boxStyle}">${isOn ? '✓' : ''}</span>${escapeHtml(a.label)} <span style="opacity:.85;font-weight:400;">· ${escapeHtml(isIncluded ? 'Included in package' : a.note)}</span>`;
-      btn.addEventListener('click', () => toggleAddon(a.id));
-      row.appendChild(btn);
-    });
-    wrap.appendChild(row);
+    wrap.style.cssText = 'display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;';
+
+    // Header (click to expand/collapse)
+    const header = document.createElement('button');
+    header.type = 'button';
+    header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 20px;background:none;border:none;cursor:pointer;text-align:left;font:inherit;';
+    header.innerHTML = `
+      <span style="display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;">
+        ${escapeHtml(grp.group)}
+        ${selectedCount > 0 ? `<span style="background:var(--sage);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;text-transform:none;letter-spacing:normal;">${selectedCount} selected</span>` : ''}
+      </span>
+      <span style="display:inline-flex;transition:transform .15s ease;transform:rotate(${isOpen ? '180deg' : '0deg'});color:var(--ink-soft);font-size:14px;">▼</span>
+    `;
+    header.addEventListener('click', () => toggleAddonGroup(grp.group));
+    wrap.appendChild(header);
+
+    if (isOpen) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;padding:0 20px 20px;';
+      grp.items.forEach((a) => {
+        const isIncluded = includedIds.includes(a.id);
+        const isOn = isIncluded || !!state.selectedAddons[a.id];
+        let bg = '#fff', border = 'var(--line)', textColor = 'var(--ink)', cursor = 'pointer';
+        if (isIncluded) { bg = 'var(--sage-dark)'; border = 'var(--sage-dark)'; textColor = '#fff'; cursor = 'default'; }
+        else if (isOn) { border = 'var(--sage)'; }
+        const boxStyle = `width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:${isIncluded ? 'var(--sage-dark)' : '#fff'};background:${isIncluded ? '#fff' : (isOn ? 'var(--sage)' : 'transparent')};border:1.5px solid ${isIncluded ? '#fff' : (isOn ? 'var(--sage)' : 'var(--line)')};`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.cssText = `display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;cursor:${cursor};background:${bg};border:1.5px solid ${border};color:${textColor};`;
+        btn.innerHTML = `<span style="${boxStyle}">${isOn ? '✓' : ''}</span>${escapeHtml(a.label)} <span style="opacity:.85;font-weight:400;">· ${escapeHtml(isIncluded ? 'Included in package' : a.note)}</span>`;
+        btn.addEventListener('click', () => toggleAddon(a.id));
+        row.appendChild(btn);
+      });
+      wrap.appendChild(row);
+    }
+
     el.appendChild(wrap);
   });
 }
