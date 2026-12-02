@@ -614,6 +614,28 @@ async function submitBooking(fields) {
   }
 }
 
+// Calls the send-booking-confirmation Edge Function, which emails both the
+// client and the admin inbox. Deliberately fire-and-forget from the caller's
+// point of view: a slow or failed email send should never block the visitor
+// or make a successfully-saved booking look like it failed.
+async function sendBookingConfirmationEmails(fields) {
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-booking-confirmation`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+      },
+      body: JSON.stringify(fields),
+    });
+  } catch (err) {
+    // Swallow: the booking itself already succeeded. Not being able to
+    // reach the email function is logged for debugging only.
+    console.error('Confirmation email request failed:', err);
+  }
+}
+
 function initEvents() {
   document.getElementById('cal-prev').addEventListener('click', prevMonth);
   document.getElementById('cal-next').addEventListener('click', nextMonth);
@@ -683,35 +705,19 @@ function initEvents() {
         notes: notes || null,
       });
 
-      const lines = [
-        'New booking request from the HomeTurf website:',
-        '',
-        'Name: ' + (name || '-'),
-        'Email: ' + (email || '-'),
-        'Phone: ' + (phone || '-'),
-        'Event type: ' + (type || '-'),
-        'Number of children: ' + (guestsKids || '-'),
-        'Number of adults: ' + (guestsAdults || '-'),
-        'Preferred date: ' + (date || '-'),
-        'Time slot: ' + (time || '-'),
-        'Package: ' + (pkg || '-'),
-        'Add-ons requested: ' + (addons || 'None'),
-        '',
-        'Notes:',
-        notes || '(none)',
-      ];
-      const subject = 'Booking Request' + (name ? ' — ' + name : '') + (date ? ' — ' + date : '');
-      const body = lines.join('\n');
-      const mailto = 'mailto:hometurfeventsdbn@gmail.com'
-        + '?subject=' + encodeURIComponent(subject)
-        + '&body=' + encodeURIComponent(body);
+      // Fire-and-forget: ask the confirmation-email function to notify both
+      // the client and the admin inbox. This never blocks or fails the
+      // booking itself — the row is already saved above regardless of
+      // whether the email send succeeds.
+      sendBookingConfirmationEmails({
+        name, email, phone, type, guestsKids, guestsAdults, date, time, pkg, addons, notes,
+      });
 
       state.submitting = false;
       state.submitted = true;
       // Re-fetch booked slots so the just-booked slot shows as taken right away
       await fetchBookedSlots();
       renderSubmitState();
-      window.location.href = mailto;
     } catch (err) {
       console.error(err);
       state.submitting = false;

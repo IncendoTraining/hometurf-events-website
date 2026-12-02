@@ -60,7 +60,8 @@ async function loadBookings() {
   const loadingEl = document.getElementById('loading-msg');
   errEl.textContent = '';
   loadingEl.style.display = '';
-  document.getElementById('bookings-table').style.display = 'none';
+  document.getElementById('bookings-table').classList.remove('has-rows');
+  document.getElementById('bookings-cards').innerHTML = '';
   document.getElementById('empty-msg').style.display = 'none';
 
   const { data, error } = await sb.rpc('admin_list_bookings');
@@ -84,28 +85,88 @@ async function setStatus(id, status) {
   await loadBookings();
 }
 
+// The booking form saves add-ons as one string, e.g.:
+//   "Included with package: A, B, C | Extra add-ons requested: D, E"
+// Split it back into its two groups so the admin view can show "Included"
+// and "Extra" separately instead of one undifferentiated blob of text.
+function parseAddonsLabel(label) {
+  const result = { included: [], extra: [] };
+  if (!label) return result;
+  label.split('|').forEach((part) => {
+    const trimmed = part.trim();
+    const includedMatch = trimmed.match(/^Included with package:\s*(.*)$/i);
+    const extraMatch = trimmed.match(/^Extra add-ons requested:\s*(.*)$/i);
+    if (includedMatch && includedMatch[1]) {
+      result.included = includedMatch[1].split(',').map((s) => s.trim()).filter(Boolean);
+    } else if (extraMatch && extraMatch[1]) {
+      result.extra = extraMatch[1].split(',').map((s) => s.trim()).filter(Boolean);
+    }
+  });
+  return result;
+}
+
+function buildActionButtons(b) {
+  const wrap = document.createElement('div');
+  wrap.className = 'bc-actions';
+  if (b.status !== 'confirmed') {
+    const confirmBtn = document.createElement('button');
+    confirmBtn.className = 'pill-btn';
+    confirmBtn.type = 'button';
+    confirmBtn.textContent = 'Confirm';
+    confirmBtn.addEventListener('click', () => setStatus(b.id, 'confirmed'));
+    wrap.appendChild(confirmBtn);
+  }
+  if (b.status !== 'cancelled') {
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'pill-btn';
+    cancelBtn.type = 'button';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.addEventListener('click', () => {
+      if (confirm(`Mark the booking for ${b.full_name} (${fmtDate(b.booking_date)}, ${b.time_slot}) as cancelled?`)) {
+        setStatus(b.id, 'cancelled');
+      }
+    });
+    wrap.appendChild(cancelBtn);
+  }
+  if (b.status !== 'pending') {
+    const pendingBtn = document.createElement('button');
+    pendingBtn.className = 'pill-btn';
+    pendingBtn.type = 'button';
+    pendingBtn.textContent = 'Reset to Pending';
+    pendingBtn.addEventListener('click', () => setStatus(b.id, 'pending'));
+    wrap.appendChild(pendingBtn);
+  }
+  return wrap;
+}
+
 function renderTable() {
   const tbody = document.getElementById('bookings-tbody');
   const table = document.getElementById('bookings-table');
+  const cardsWrap = document.getElementById('bookings-cards');
   const emptyMsg = document.getElementById('empty-msg');
   tbody.innerHTML = '';
+  cardsWrap.innerHTML = '';
 
   const rows = activeFilter === 'all' ? allBookings : allBookings.filter((b) => b.status === activeFilter);
 
   if (!rows.length) {
-    table.style.display = 'none';
+    table.classList.remove('has-rows');
     emptyMsg.style.display = '';
     emptyMsg.textContent = allBookings.length ? `No ${activeFilter} bookings.` : 'No bookings yet.';
     return;
   }
-  table.style.display = '';
+  table.classList.add('has-rows');
   emptyMsg.style.display = 'none';
 
   rows.forEach((b) => {
+    const addons = parseAddonsLabel(b.addons_label);
+
+    // --- Wide-screen table row (unchanged shape, just no bare mailto link
+    // taking over the whole cell on a touch tap) ---
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><strong>${escapeHtml(fmtDate(b.booking_date))}</strong><br><span style="color:var(--ink-soft);">${escapeHtml(b.time_slot)}</span></td>
-      <td><strong>${escapeHtml(b.full_name)}</strong><br><a href="mailto:${escapeHtml(b.email)}" style="color:var(--sage-dark);">${escapeHtml(b.email)}</a><br><span style="color:var(--ink-soft);">${escapeHtml(b.phone)}</span></td>
+      <td><strong>${escapeHtml(b.full_name)}</strong><br><span style="color:var(--ink-soft);">${escapeHtml(b.email)}</span><br><span style="color:var(--ink-soft);">${escapeHtml(b.phone)}</span></td>
       <td>${escapeHtml(b.event_type || '-')}<br><span style="color:var(--ink-soft);">${b.guests_kids || 0} kids / ${b.guests_adults || 0} adults</span></td>
       <td>${escapeHtml(b.guests_kids ?? '-')} / ${escapeHtml(b.guests_adults ?? '-')}</td>
       <td>${escapeHtml(b.package_label || '-')}${b.addons_label ? '<br><span style="color:var(--ink-soft);font-size:12.5px;">' + escapeHtml(b.addons_label) + '</span>' : ''}</td>
@@ -113,36 +174,54 @@ function renderTable() {
       <td><span class="status-pill status-${escapeHtml(b.status)}">${escapeHtml(b.status)}</span></td>
       <td style="white-space:nowrap;"></td>
     `;
-    const actionsTd = tr.lastElementChild;
-    if (b.status !== 'confirmed') {
-      const confirmBtn = document.createElement('button');
-      confirmBtn.className = 'pill-btn';
-      confirmBtn.type = 'button';
-      confirmBtn.textContent = 'Confirm';
-      confirmBtn.addEventListener('click', () => setStatus(b.id, 'confirmed'));
-      actionsTd.appendChild(confirmBtn);
-    }
-    if (b.status !== 'cancelled') {
-      const cancelBtn = document.createElement('button');
-      cancelBtn.className = 'pill-btn';
-      cancelBtn.type = 'button';
-      cancelBtn.textContent = 'Cancel';
-      cancelBtn.addEventListener('click', () => {
-        if (confirm(`Mark the booking for ${b.full_name} (${fmtDate(b.booking_date)}, ${b.time_slot}) as cancelled?`)) {
-          setStatus(b.id, 'cancelled');
-        }
-      });
-      actionsTd.appendChild(cancelBtn);
-    }
-    if (b.status !== 'pending') {
-      const pendingBtn = document.createElement('button');
-      pendingBtn.className = 'pill-btn';
-      pendingBtn.type = 'button';
-      pendingBtn.textContent = 'Reset to Pending';
-      pendingBtn.addEventListener('click', () => setStatus(b.id, 'pending'));
-      actionsTd.appendChild(pendingBtn);
-    }
+    tr.lastElementChild.appendChild(buildActionButtons(b));
     tbody.appendChild(tr);
+
+    // --- Mobile/narrow card: package & add-ons grouped into clearly
+    // labelled blocks instead of a dense table cell ---
+    const card = document.createElement('div');
+    card.className = 'booking-card';
+    card.innerHTML = `
+      <div class="bc-top">
+        <div class="bc-datetime">${escapeHtml(fmtDate(b.booking_date))}<span>${escapeHtml(b.time_slot)}</span></div>
+        <span class="status-pill status-${escapeHtml(b.status)}">${escapeHtml(b.status)}</span>
+      </div>
+
+      <div class="bc-guest">
+        ${escapeHtml(b.full_name)}
+        <span class="bc-contact-line"><a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a></span>
+        <span class="bc-contact-line"><a href="mailto:${escapeHtml(b.email)}">${escapeHtml(b.email)}</a></span>
+      </div>
+
+      <div class="bc-meta-row">
+        <span><strong>${escapeHtml(b.event_type || '-')}</strong></span>
+        <span>${b.guests_kids || 0} kids / ${b.guests_adults || 0} adults</span>
+      </div>
+
+      <div>
+        <span class="bc-section-label">Package &amp; Add-Ons</span>
+        <div class="bc-group">
+          <div class="bc-pkg-name">${escapeHtml(b.package_label || 'No package selected')}</div>
+          ${addons.included.length ? `
+            <div class="bc-chip-row">
+              ${addons.included.map((label) => `<span class="bc-chip included">${escapeHtml(label)}</span>`).join('')}
+            </div>` : ''}
+          ${addons.extra.length ? `
+            <div class="bc-chip-row">
+              ${addons.extra.map((label) => `<span class="bc-chip">+ ${escapeHtml(label)}</span>`).join('')}
+            </div>` : ''}
+          ${(!addons.included.length && !addons.extra.length) ? '<div style="font-size:12.5px;color:var(--ink-soft);margin-top:6px;">No add-ons</div>' : ''}
+        </div>
+      </div>
+
+      ${b.notes ? `
+        <div>
+          <span class="bc-section-label">Notes</span>
+          <div class="bc-notes">${escapeHtml(b.notes)}</div>
+        </div>` : ''}
+    `;
+    card.appendChild(buildActionButtons(b));
+    cardsWrap.appendChild(card);
   });
 }
 

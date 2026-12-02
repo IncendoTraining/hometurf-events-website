@@ -33,9 +33,42 @@
   table{width:100%;border-collapse:collapse;font-size:13.5px;}
   th{text-align:left;padding:10px 12px;color:var(--ink-soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid var(--line);}
   td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;}
-  .pill-btn{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1.5px solid var(--line);background:#fff;cursor:pointer;margin-right:6px;}
+  .pill-btn{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1.5px solid var(--line);background:#fff;cursor:pointer;margin-right:6px;margin-bottom:6px;}
   .pill-btn:hover{border-color:var(--sage);}
   .filter-btn.active{background:var(--sage);border-color:var(--sage);color:#fff;}
+
+  /* ---- Booking cards (used on all sizes below the table breakpoint) ---- */
+  .booking-cards{display:flex;flex-direction:column;gap:14px;}
+  .booking-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;}
+  .bc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .bc-datetime{font-size:15px;font-weight:800;}
+  .bc-datetime span{display:block;font-weight:600;color:var(--ink-soft);font-size:13px;}
+  .bc-guest{font-size:14px;font-weight:700;}
+  .bc-guest a{color:var(--sage-dark);font-weight:600;text-decoration:none;}
+  .bc-guest .bc-contact-line{display:block;font-weight:500;color:var(--ink-soft);font-size:13px;margin-top:2px;}
+  .bc-section-label{font-size:11px;font-weight:800;color:var(--sage-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:block;}
+  .bc-group{background:var(--cream2);border-radius:12px;padding:12px 14px;}
+  .bc-pkg-name{font-size:14.5px;font-weight:800;}
+  .bc-chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .bc-chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;color:var(--ink);}
+  .bc-chip.included{background:var(--sage);border-color:var(--sage);color:#fff;}
+  .bc-meta-row{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);}
+  .bc-meta-row strong{color:var(--ink);font-weight:700;}
+  .bc-notes{font-size:13px;color:var(--ink);white-space:pre-wrap;background:var(--cream2);border-radius:12px;padding:10px 14px;}
+  .bc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px;}
+
+  /* Table is the compact view for wide screens; cards are used instead below 860px. */
+  #bookings-table{display:none;}
+  @media (min-width:860px){
+    #bookings-table.has-rows{display:table;}
+    .booking-cards{display:none;}
+  }
+
+  @media (max-width:640px){
+    #admin-view{padding:24px 14px 60px !important;}
+    #admin-view h1{font-size:22px !important;}
+    .btn{padding:11px 16px;font-size:13.5px;}
+  }
 </style>
 </head>
 <body>
@@ -69,8 +102,10 @@
 
   <div id="admin-error" style="color:#9c3b3b;font-size:13px;margin-bottom:12px;"></div>
   <div id="loading-msg" style="color:var(--ink-soft);font-size:14px;">Loading…</div>
+
+  <!-- Wide-screen view: compact table -->
   <div class="card" style="overflow-x:auto;">
-    <table id="bookings-table" style="display:none;">
+    <table id="bookings-table">
       <thead>
         <tr>
           <th>Date & Time</th>
@@ -86,6 +121,10 @@
       <tbody id="bookings-tbody"></tbody>
     </table>
   </div>
+
+  <!-- Narrow-screen / mobile view: one card per booking, package & add-ons grouped and easy to scan -->
+  <div id="bookings-cards" class="booking-cards"></div>
+
   <p id="empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:40px 0;">No bookings yet.</p>
 </div>
 
