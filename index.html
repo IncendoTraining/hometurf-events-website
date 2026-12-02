@@ -35,7 +35,9 @@
   .navlink:hover{opacity:1;}
   .navlink.active{opacity:1;background:rgba(255,255,255,.22);}
   .field label{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:7px;}
-  .field input, .field select, .field textarea{width:100%;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;background:var(--cream);color:var(--ink);}
+  /* font-size is 16px, not smaller: iOS Safari auto-zooms the page on focus
+     for any input/select/textarea with a computed font-size under 16px. */
+  .field input, .field select, .field textarea{width:100%;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;background:var(--cream);color:var(--ink);}
   .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--sage);border-color:var(--sage);}
   .pkg-btn{text-align:left;cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;}
   .pkg-btn.selected{border-color:var(--sage);background:#f3f6f0;box-shadow:0 0 0 2px var(--sage) inset;}

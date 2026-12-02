@@ -24,7 +24,9 @@
   .btn-dark:disabled{opacity:.5;cursor:not-allowed;}
   .btn-sage{background:var(--sage);color:#fff;}
   .btn-outline{background:#fff;color:var(--ink);border:1.5px solid var(--line);}
-  .field input{width:100%;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14.5px;background:var(--cream);color:var(--ink);}
+  /* font-size is 16px, not smaller: iOS Safari auto-zooms the page on focus
+     for any input/select/textarea with a computed font-size under 16px. */
+  .field input{width:100%;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;font-size:16px;background:var(--cream);color:var(--ink);}
   .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;}
   .status-pill{display:inline-flex;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;text-transform:capitalize;}
   .status-pending{background:#f3e9c8;color:#8a6d1d;}
