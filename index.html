@@ -34,6 +34,17 @@
   .navlink{font-weight:600;font-size:14.5px;color:var(--ink);opacity:.8;padding:6px 14px;border-radius:999px;transition:background .15s ease, opacity .15s ease;}
   .navlink:hover{opacity:1;}
   .navlink.active{opacity:1;background:rgba(255,255,255,.22);}
+
+  /* Mobile nav: collapse the 6 links behind a single hamburger toggle below
+     760px wide, instead of letting them wrap onto a cramped second row. */
+  #nav-toggle{display:none;background:none;border:none;padding:8px;margin:0;cursor:pointer;flex:none;}
+  #nav-toggle svg{display:block;}
+  #nav-links.open{display:flex !important;}
+  @media (max-width:759px){
+    #nav-toggle{display:flex;align-items:center;justify-content:center;}
+    #nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;background:var(--sage);padding:8px 20px 16px;box-shadow:0 10px 20px rgba(0,0,0,.12);}
+    #nav-links .navlink{padding:12px 14px;border-radius:10px;}
+  }
   .field label{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:7px;}
   /* font-size is 16px, not smaller: iOS Safari auto-zooms the page on focus
      for any input/select/textarea with a computed font-size under 16px. */
@@ -51,7 +62,7 @@
   <!-- NAV (sticky, kept outside the clipped sage band so position:sticky isn't broken by its overflow:hidden) -->
   <div style="position:sticky;top:0;z-index:100;background:var(--sage);box-shadow:0 2px 10px rgba(0,0,0,0.08);">
     <nav style="position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:8px 32px;max-width:1240px;margin:0 auto;box-sizing:border-box;">
-      <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:center;">
+      <div id="nav-links" style="display:flex;gap:26px;flex-wrap:wrap;align-items:center;">
         <a class="navlink" href="#home" style="color:#fff;">Home</a>
         <a class="navlink" href="#gallery" style="color:#fff;">Gallery</a>
         <a class="navlink" href="#packages" style="color:#fff;">Packages</a>
@@ -59,6 +70,9 @@
         <a class="navlink" href="#policies" style="color:#fff;">Policies</a>
         <a class="navlink" href="#booking" style="color:#fff;">Book Now</a>
       </div>
+      <button id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
     </nav>
   </div>
 
@@ -395,6 +409,29 @@
     { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
   );
   sections.forEach(function (s) { observer.observe(s.section); });
+})();
+
+// Mobile hamburger menu: toggles the stacked link panel, closes itself when
+// a link is tapped or the viewport is widened back past the breakpoint.
+(function () {
+  var toggle = document.getElementById('nav-toggle');
+  var links = document.getElementById('nav-links');
+  if (!toggle || !links) return;
+
+  function setOpen(open) {
+    links.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  toggle.addEventListener('click', function () {
+    setOpen(!links.classList.contains('open'));
+  });
+  links.querySelectorAll('.navlink').forEach(function (link) {
+    link.addEventListener('click', function () { setOpen(false); });
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth >= 759) setOpen(false);
+  });
 })();
 </script>
 </body>
