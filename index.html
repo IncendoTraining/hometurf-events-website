@@ -233,9 +233,16 @@
           <div class="field"><label for="bk-name">Full Name *</label><input id="bk-name" type="text" required placeholder="Jane Doe"></div>
           <div class="field"><label for="bk-email">Email *</label><input id="bk-email" type="email" required placeholder="jane@example.com"></div>
           <div class="field"><label for="bk-phone">Phone Number *</label><input id="bk-phone" type="tel" required placeholder="082 123 4567"></div>
-          <div class="field">
+          <div class="field" id="bk-type-field">
             <label for="bk-type">Event Type *</label>
-            <select id="bk-type" required>
+            <!-- Filled in automatically from the package category chosen in Step 2 above,
+                 so visitors aren't asked the same thing twice. "Change" swaps this for a
+                 manual dropdown, for the rare booking that doesn't fit those categories. -->
+            <div id="bk-type-auto" style="display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--cream2);">
+              <span id="bk-type-auto-label" style="font-size:16px;color:var(--ink);font-weight:600;">Kids Birthday Party</span>
+              <button type="button" id="bk-type-change" style="background:none;border:none;padding:0;font-size:12.5px;font-weight:700;color:var(--sage-dark);text-decoration:underline;cursor:pointer;flex:none;">Change</button>
+            </div>
+            <select id="bk-type" required style="display:none;">
               <option value="">Select event type...</option>
               <option>Kids Birthday Party</option>
               <option>Baby Shower</option>

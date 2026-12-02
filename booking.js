@@ -30,6 +30,15 @@ const timeSlotLabels = [
 const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const categories = ['Kids Birthday', 'Bridal', 'Baby Shower'];
+// Maps the package-category tab (Step 2) to the matching "Event Type" wording,
+// so the booking form can fill that field in automatically instead of asking
+// the visitor to answer essentially the same question twice.
+const categoryToEventType = {
+  'Kids Birthday': 'Kids Birthday Party',
+  'Bridal': 'Bridal Shower',
+  'Baby Shower': 'Baby Shower',
+};
+let eventTypeManualOverride = false; // true once the visitor clicks "Change"
 
 const packages = [
   { name: 'Sprout', category: 'Kids Birthday', price: 'R 3,500', meta: '3 hours  •  Venue hire only', blurb: 'A flexible venue-only option for celebrations you are styling yourself.', includes: [
@@ -512,6 +521,16 @@ function syncHiddenFields() {
   document.getElementById('bk-date').value = state.selectedDay != null ? `${monthNames[state.viewMonth]} ${state.selectedDay}, ${state.viewYear}` : '';
   document.getElementById('bk-date-iso').value = state.selectedDay != null ? isoDate(state.viewYear, state.viewMonth, state.selectedDay) : '';
   document.getElementById('bk-time').value = state.selectedTime || '';
+
+  // Event Type: auto-filled from the package category the visitor already
+  // chose in Step 2, so we're not asking the same thing twice. Only the
+  // visible auto-label updates on every render; once they click "Change"
+  // they're in charge of the real <select> and we leave it alone.
+  if (!eventTypeManualOverride) {
+    const autoType = categoryToEventType[state.activeCategory] || '';
+    document.getElementById('bk-type').value = autoType;
+    document.getElementById('bk-type-auto-label').textContent = autoType || 'Select a package above';
+  }
 }
 
 // Everything required before a visitor is allowed to tick "I agree" / submit:
@@ -639,6 +658,17 @@ async function sendBookingConfirmationEmails(fields) {
 function initEvents() {
   document.getElementById('cal-prev').addEventListener('click', prevMonth);
   document.getElementById('cal-next').addEventListener('click', nextMonth);
+
+  // "Change" swaps the auto-filled Event Type display for the real dropdown,
+  // for the rare booking that isn't a Kids Birthday / Bridal / Baby Shower.
+  document.getElementById('bk-type-change').addEventListener('click', () => {
+    eventTypeManualOverride = true;
+    document.getElementById('bk-type-auto').style.display = 'none';
+    const select = document.getElementById('bk-type');
+    select.style.display = '';
+    select.focus();
+    renderSubmitState();
+  });
   document.getElementById('bk-terms').addEventListener('change', (e) => {
     // Ignore attempts to check it while required fields are still missing
     // (renderSubmitState also force-unchecks it, but guard here too in case
