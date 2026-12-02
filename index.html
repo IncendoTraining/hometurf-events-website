@@ -305,10 +305,13 @@
         <div class="field"><textarea id="bk-notes" rows="4" placeholder="Tell us about your theme, special requests, dietary requirements, or any questions you have..."></textarea></div>
       </div>
 
-      <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
-        <input id="bk-terms" type="checkbox" required style="margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--sage);">
-        <span style="font-size:13.5px;color:var(--ink-soft);line-height:1.6;">I have read and agree to the <a href="#policies" style="color:var(--sage-dark);font-weight:600;">Booking Policies &amp; Venue Rules</a> above, including payment, cancellation, and venue conduct terms. *</span>
-      </label>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <label id="bk-terms-label" style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+          <input id="bk-terms" type="checkbox" required style="margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--sage);">
+          <span style="font-size:13.5px;color:var(--ink-soft);line-height:1.6;">I have read and agree to the <a href="#policies" style="color:var(--sage-dark);font-weight:600;">Booking Policies &amp; Venue Rules</a> above, including payment, cancellation, and venue conduct terms. *</span>
+        </label>
+        <p id="bk-terms-hint" style="margin:0 0 0 30px;font-size:12.5px;color:var(--ink-soft);font-style:italic;"></p>
+      </div>
 
       <button type="submit" id="bk-submit" class="btn btn-dark" style="align-self:flex-start;" disabled>Submit Booking Request</button>
       <p id="bk-submit-note" style="margin:0;font-size:13px;color:var(--ink-soft);">This saves your request and opens your email app with it pre-filled, ready to send to us — we'll check availability and send you a quote, with EFT details for your deposit.</p>

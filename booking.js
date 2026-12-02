@@ -514,9 +514,48 @@ function syncHiddenFields() {
   document.getElementById('bk-time').value = state.selectedTime || '';
 }
 
+// Everything required before a visitor is allowed to tick "I agree" / submit:
+// contact details, event type, and a chosen date + time. (Package/add-ons are
+// optional in principle since Sprout — venue hire only — is pre-selected.)
+function missingRequiredFields() {
+  const val = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  };
+  const missing = [];
+  if (!val('bk-name')) missing.push('Full Name');
+  if (!val('bk-email')) missing.push('Email');
+  if (!val('bk-phone')) missing.push('Phone Number');
+  if (!val('bk-type')) missing.push('Event Type');
+  if (state.selectedDay == null || !state.selectedTime) missing.push('a date & time');
+  return missing;
+}
+
+function requiredFieldsFilled() {
+  return missingRequiredFields().length === 0;
+}
+
 function renderSubmitState() {
+  const termsEl = document.getElementById('bk-terms');
+  const termsLabel = document.getElementById('bk-terms-label');
+  const hintEl = document.getElementById('bk-terms-hint');
+  const missing = missingRequiredFields();
+  const fieldsOk = missing.length === 0;
+
+  // Lock the terms checkbox until the required fields above are filled in.
+  // If it was already checked and a required field gets cleared again,
+  // un-check it too so a stale "agreed" state can't slip through.
+  termsEl.disabled = !fieldsOk;
+  termsLabel.style.cursor = fieldsOk ? 'pointer' : 'not-allowed';
+  termsLabel.style.opacity = fieldsOk ? '1' : '.55';
+  if (!fieldsOk && termsEl.checked) {
+    termsEl.checked = false;
+    state.termsAccepted = false;
+  }
+  hintEl.textContent = fieldsOk ? '' : `Please fill in: ${missing.join(', ')} before you can agree and submit.`;
+
   const btn = document.getElementById('bk-submit');
-  const canSubmit = state.termsAccepted && !state.submitting;
+  const canSubmit = fieldsOk && state.termsAccepted && !state.submitting;
   btn.disabled = !canSubmit;
   btn.textContent = state.submitting ? 'Submitting…' : 'Submit Booking Request';
 
@@ -579,8 +618,21 @@ function initEvents() {
   document.getElementById('cal-prev').addEventListener('click', prevMonth);
   document.getElementById('cal-next').addEventListener('click', nextMonth);
   document.getElementById('bk-terms').addEventListener('change', (e) => {
+    // Ignore attempts to check it while required fields are still missing
+    // (renderSubmitState also force-unchecks it, but guard here too in case
+    // the browser lets the click through before the next render).
+    if (!requiredFieldsFilled()) { e.target.checked = false; return; }
     state.termsAccepted = !!e.target.checked;
     renderSubmitState();
+  });
+
+  // Re-check whether the terms box / submit button should unlock every time
+  // a required detail field changes, so the gating stays live as the visitor
+  // fills in the form (not just when they tick terms or pick a date/time).
+  ['bk-name', 'bk-email', 'bk-phone', 'bk-type'].forEach((id) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', renderSubmitState);
+    el.addEventListener('change', renderSubmitState);
   });
 
   document.getElementById('booking-form').addEventListener('submit', async (e) => {
