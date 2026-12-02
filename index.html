@@ -31,8 +31,9 @@
   .chip{padding:10px 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:var(--ink-soft);cursor:pointer;}
   .chip.active{background:var(--sage);border-color:var(--sage);color:#fff;}
   .card{background:#fff;border-radius:22px;border:1px solid var(--line);}
-  .navlink{font-weight:600;font-size:14.5px;color:var(--ink);opacity:.8;}
+  .navlink{font-weight:600;font-size:14.5px;color:var(--ink);opacity:.8;padding:6px 14px;border-radius:999px;transition:background .15s ease, opacity .15s ease;}
   .navlink:hover{opacity:1;}
+  .navlink.active{opacity:1;background:rgba(255,255,255,.22);}
   .field label{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:7px;}
   .field input, .field select, .field textarea{width:100%;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;background:var(--cream);color:var(--ink);}
   .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--sage);border-color:var(--sage);}
@@ -348,5 +349,40 @@
 </div>
 
 <script src="./booking.js"></script>
+<script>
+// Highlight the nav link for whichever section is currently in view.
+(function () {
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.navlink[href^="#"]'));
+  if (!navLinks.length) return;
+  var sections = navLinks
+    .map(function (link) {
+      var id = link.getAttribute('href').slice(1);
+      var section = document.getElementById(id);
+      return section ? { link: link, section: section } : null;
+    })
+    .filter(Boolean);
+  if (!sections.length) return;
+
+  function setActive(id) {
+    navLinks.forEach(function (link) {
+      var isActive = link.getAttribute('href') === '#' + id;
+      link.classList.toggle('active', isActive);
+    });
+  }
+
+  var observer = new IntersectionObserver(
+    function (entries) {
+      // Among sections currently intersecting the viewport band, pick the one
+      // closest to the top (most likely what the visitor is reading right now).
+      var visible = entries.filter(function (e) { return e.isIntersecting; });
+      if (!visible.length) return;
+      visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+      setActive(visible[0].target.id);
+    },
+    { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
+  );
+  sections.forEach(function (s) { observer.observe(s.section); });
+})();
+</script>
 </body>
 </html>
