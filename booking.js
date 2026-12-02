@@ -393,11 +393,10 @@ function isSlotBooked(dateIso, timeLabel) {
   return state.bookedSlots.some((b) => b.booking_date === dateIso && (timeLabel ? b.time_slot === timeLabel : true));
 }
 function isDayFullyBooked(dateIso) {
-  // A day counts as "Booked" on the calendar once every time slot for it has a row
-  // (any non-cancelled status). If only some slots are taken it still shows Available,
-  // and the taken slots are disabled individually in the time-slot list.
-  const takenLabels = new Set(state.bookedSlots.filter((b) => b.booking_date === dateIso).map((b) => b.time_slot));
-  return timeSlotLabels.every((label) => takenLabels.has(label));
+  // Only one party per day: as soon as a single (non-cancelled) booking exists
+  // for a date, the whole day is blocked on the calendar — not just that one
+  // time slot — since a second party can't run alongside the first.
+  return state.bookedSlots.some((b) => b.booking_date === dateIso);
 }
 
 function pickDay(day, isPast, isBooked) {
