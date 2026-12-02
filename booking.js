@@ -13,7 +13,10 @@ const state = {
   selectedDay: null,
   selectedTime: null,
   activeCategory: 'Kids Birthday',
-  selectedPackage: null,
+  // Sprout (venue hire only) is the base package — pre-selected so visitors
+  // always start from "venue + whatever add-ons you want" and can switch to
+  // a bigger package, or add extras on top, from there.
+  selectedPackage: 'Sprout',
   selectedAddons: {},
   termsAccepted: false,
   bookedSlots: [], // [{booking_date:'YYYY-MM-DD', time_slot, status}]
