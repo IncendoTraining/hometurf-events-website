@@ -573,15 +573,28 @@ function renderSubmitState() {
   hintEl.textContent = fieldsOk ? '' : `Please fill in: ${missing.join(', ')} before you can agree and submit.`;
 
   const btn = document.getElementById('bk-submit');
+  const noteEl = document.getElementById('bk-submit-note');
+  const msgEl = document.getElementById('bk-submitted-msg');
+
+  if (state.submitted) {
+    // Once a booking request has actually gone through, swap the button and
+    // the "here's what happens when you click submit" note out for a single
+    // clear confirmation — leaving both visible after submitting just reads
+    // as cluttered and makes it look like nothing happened.
+    btn.style.display = 'none';
+    noteEl.style.display = 'none';
+    msgEl.innerHTML = `<div style="background:var(--cream2);border-radius:14px;padding:18px 20px;color:var(--sage-dark);font-weight:700;font-size:15px;line-height:1.5;">✓ Thanks — your request is in! Check your inbox for a confirmation email, and we'll be in touch shortly with a quote.</div>`;
+    return;
+  }
+
+  btn.style.display = '';
+  noteEl.style.display = '';
   const canSubmit = fieldsOk && state.termsAccepted && !state.submitting;
   btn.disabled = !canSubmit;
   btn.textContent = state.submitting ? 'Submitting…' : 'Submit Booking Request';
 
-  const msgEl = document.getElementById('bk-submitted-msg');
   if (state.submitError) {
     msgEl.innerHTML = `<span style="color:#b34747;font-weight:700;">${escapeHtml(state.submitError)}</span>`;
-  } else if (state.submitted) {
-    msgEl.innerHTML = `<span style="color:var(--sage-dark);font-weight:700;">Thanks — your request is in! Your email app should also be open with it pre-filled, ready to send.</span>`;
   } else {
     msgEl.innerHTML = '';
   }
