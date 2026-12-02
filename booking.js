@@ -121,10 +121,17 @@ const packages = [
 ];
 
 const addonGroups = [
-  { group: 'Party Add On', items: [
-    { id: 'photography', label: 'Photography (2hrs, HomeTurf Media)', note: 'R3,000' },
-    { id: 'video', label: 'Video — 2min highlight (2hrs, HomeTurf Media)', note: 'R3,000' },
-    { id: 'child_minder', label: 'Child Minder', note: 'R500' },
+  { group: 'Activity Add On', items: [
+    { id: 'jumping_castle', label: 'Jumping Castle', note: 'R1,500' },
+    { id: 'bubble_house', label: 'Bubble House (incl. 100 theme balloons)', note: 'R2,500' },
+    { id: 'soft_play', label: 'Soft Play', note: 'R1,250' },
+    { id: 'jewellery_making', label: 'Jewellery Making', note: 'POR' },
+    { id: 'kids_makeup', label: 'Kids Makeup Class', note: 'POR' },
+    { id: 'bunny_petting', label: 'Bunny Petting', note: 'R3,500' },
+    { id: 'sensory_play', label: 'Themed Sensory Play', note: 'POR' },
+    { id: 'splash_large', label: 'Water Play Inflatable Pool (Large)', note: 'R750' },
+    { id: 'splash_medium', label: 'Water Play Inflatable Pool (Medium)', note: 'R500' },
+    { id: 'extra_venue_time', label: 'Extra Venue Time (per hour)', note: 'R1,500' },
   ]},
   { group: 'Decor Add On', items: [
     { id: 'party_boxes_2d', label: '2D Party Boxes', note: 'Quote on request' },
@@ -172,17 +179,10 @@ const addonGroups = [
     { id: 'barista_50', label: 'Barista Station — 50 Cups Included', note: 'R3,350' },
     { id: 'momosa_bar', label: '"Momosa" Bar Setup', note: 'Quote on request' },
   ]},
-  { group: 'Activity Add On', items: [
-    { id: 'jumping_castle', label: 'Jumping Castle', note: 'R1,500' },
-    { id: 'bubble_house', label: 'Bubble House (incl. 100 theme balloons)', note: 'R2,500' },
-    { id: 'soft_play', label: 'Soft Play', note: 'R1,250' },
-    { id: 'jewellery_making', label: 'Jewellery Making', note: 'POR' },
-    { id: 'kids_makeup', label: 'Kids Makeup Class', note: 'POR' },
-    { id: 'bunny_petting', label: 'Bunny Petting', note: 'R3,500' },
-    { id: 'sensory_play', label: 'Themed Sensory Play', note: 'POR' },
-    { id: 'splash_large', label: 'Water Play Inflatable Pool (Large)', note: 'R750' },
-    { id: 'splash_medium', label: 'Water Play Inflatable Pool (Medium)', note: 'R500' },
-    { id: 'extra_venue_time', label: 'Extra Venue Time (per hour)', note: 'R1,500' },
+  { group: 'Party Add On', items: [
+    { id: 'photography', label: 'Photography (2hrs, HomeTurf Media)', note: 'R3,000' },
+    { id: 'video', label: 'Video — 2min highlight (2hrs, HomeTurf Media)', note: 'R3,000' },
+    { id: 'child_minder', label: 'Child Minder', note: 'R500' },
   ]},
 ];
 const addonDefs = addonGroups.flatMap((g) => g.items);
