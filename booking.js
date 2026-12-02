@@ -297,8 +297,22 @@ function toggleAddon(id) {
 function toggleAddonGroup(groupName) {
   // Only one accordion section open at a time: clicking the open one closes it,
   // clicking a different one opens it and closes whichever was open before.
-  state.openAddonGroup = state.openAddonGroup === groupName ? null : groupName;
+  const opening = state.openAddonGroup !== groupName;
+  state.openAddonGroup = opening ? groupName : null;
   render();
+  if (opening) {
+    // Keep the just-opened section's header pinned at the top of the view
+    // (just below the sticky nav) instead of leaving the scroll position
+    // wherever it was, which can land anywhere once the layout above shifts.
+    requestAnimationFrame(() => {
+      const wrap = document.querySelector(`[data-addon-group="${CSS.escape(groupName)}"]`);
+      if (!wrap) return;
+      const nav = document.querySelector('[style*="position:sticky"][style*="z-index:100"]');
+      const navHeight = nav ? nav.getBoundingClientRect().height : 0;
+      const top = wrap.getBoundingClientRect().top + window.scrollY - navHeight - 12;
+      window.scrollTo({ top, behavior: 'smooth' });
+    });
+  }
 }
 
 function renderAddonGroups() {
@@ -310,6 +324,7 @@ function renderAddonGroups() {
     const isOpen = state.openAddonGroup === grp.group;
 
     const wrap = document.createElement('div');
+    wrap.dataset.addonGroup = grp.group;
     wrap.style.cssText = 'display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;';
 
     // Header (click to expand/collapse)
