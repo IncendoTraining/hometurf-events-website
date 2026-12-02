@@ -27,13 +27,16 @@
   .section-pad{padding:70px 32px;max-width:1240px;margin:0 auto;width:100%;box-sizing:border-box;}
 
   /* Mobile nav: collapse the links behind a single hamburger toggle below
-     760px wide, instead of letting them wrap onto a cramped second row. */
+     760px wide, instead of letting them wrap onto a cramped second row.
+     #nav-links also carries an inline display:flex (for the desktop/no-JS
+     default), which beats a plain CSS display rule — so the "closed" state
+     below must win via !important, not the "open" state. */
   #nav-toggle{display:none;background:none;border:none;padding:8px;margin:0;cursor:pointer;flex:none;}
   #nav-toggle svg{display:block;}
-  #nav-links.open{display:flex !important;}
   @media (max-width:759px){
     #nav-toggle{display:flex;align-items:center;justify-content:center;}
-    #nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;background:var(--sage);padding:8px 20px 16px;box-shadow:0 10px 20px rgba(0,0,0,.12);}
+    #nav-links{display:none !important;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;background:var(--sage);padding:8px 20px 16px;box-shadow:0 10px 20px rgba(0,0,0,.12);}
+    #nav-links.open{display:flex !important;}
     #nav-links .navlink{padding:12px 14px;border-radius:10px;}
     #nav-links .btn{align-self:stretch;text-align:center;}
   }
