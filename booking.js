@@ -190,7 +190,7 @@ const packageIncludedAddons = {
   Bud: ['balloons', 'custom_backdrop', 'custom_cake'],
   Bloom: ['party_boxes_2d', 'milkshake_labels', 'balloons', 'custom_backdrop', 'custom_cake', 'cupcakes'],
   Blossom: ['soft_play', 'bubble_house', 'milkshake_labels', 'balloons', 'custom_backdrop', 'party_boxes_3d', 'custom_cake'],
-  Wildflower: ['soft_play', 'bubble_house', 'jumping_castle', 'party_boxes_3d', 'milkshake_labels', 'balloons', 'custom_backdrop', 'custom_cake', 'custom_cookies', 'trestle_folding', 'chairs_tiffany', 'plinths_cake_stands', 'custom_decor_elements', 'bubble_machine'],
+  Wildflower: ['soft_play', 'bubble_house', 'jumping_castle', 'party_boxes_3d', 'milkshake_labels', 'balloons', 'custom_backdrop', 'custom_cake', 'custom_cookies', 'trestle_folding', 'chairs_tiffany', 'plinths_cake_stands', 'custom_decor_elements', 'bubble_machine', 'extra_venue_time'],
   Bridal: ['custom_backdrop', 'balloons'],
   'Bridal 2.0': ['custom_backdrop', 'balloons', 'custom_cake', 'cake_topper_3d', 'cupcakes', 'photo_booth_props'],
   Baby: ['custom_backdrop', 'balloons'],
