@@ -233,10 +233,10 @@ function isoDate(year, month, day) {
 }
 
 function render() {
-  renderSelectedBanner();
+  const isOffsite = state.activeCategory === OFFSITE_TAB;
+  renderSelectedBanner(isOffsite);
   renderCategories();
 
-  const isOffsite = state.activeCategory === OFFSITE_TAB;
   // Off-Site Decor swaps out the package grid + add-ons entirely for its own
   // tier cards + inquiry form — it's a separate workflow, not another
   // package category, so none of the venue-booking rendering below applies.
@@ -264,9 +264,12 @@ function render() {
   syncHiddenFields();
 }
 
-function renderSelectedBanner() {
+function renderSelectedBanner(isOffsite) {
   const el = document.getElementById('pkg-selected-banner');
-  if (!state.selectedPackage) { el.innerHTML = ''; return; }
+  // Off-Site Decor is a separate inquiry flow — it never has a selected
+  // venue package, so the "✓ [package] selected" banner never belongs here,
+  // even if a package was selected earlier on another tab.
+  if (isOffsite || !state.selectedPackage) { el.innerHTML = ''; return; }
   const pkg = packages.find((p) => p.name === state.selectedPackage);
   const label = pkg ? `${pkg.name} — ${pkg.price}` : state.selectedPackage;
   el.innerHTML = `
@@ -878,7 +881,7 @@ function initEvents() {
     const date = val('od-date');
     const tier = val('od-tier');
     const location = val('od-location');
-    const backdropSize = val('od-backdrop-size');
+    const theme = val('od-theme');
     const notes = val('od-notes');
 
     const errEl = document.getElementById('offsite-submit-error');
@@ -902,11 +905,11 @@ function initEvents() {
         event_date: date || null,
         tier_label: tier || null,
         location: location,
-        backdrop_size: backdropSize || null,
+        theme: theme || null,
         notes: notes || null,
       });
 
-      sendOffsiteInquiryEmails({ name, email, phone, date, tier, location, backdropSize, notes });
+      sendOffsiteInquiryEmails({ name, email, phone, date, tier, location, theme, notes });
 
       form.style.display = 'none';
       document.getElementById('offsite-form-success').style.display = '';

@@ -235,49 +235,45 @@
 
         <div id="offsite-form-success" style="display:none;"></div>
 
-        <form id="offsite-decor-form" style="display:flex;flex-direction:column;gap:16px;">
+        <form id="offsite-decor-form" style="display:flex;flex-direction:column;gap:22px;">
           <div class="field">
             <label for="od-name">Full Name *</label>
             <input id="od-name" type="text" required placeholder="Jane Doe">
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-            <div class="field">
-              <label for="od-email">Email *</label>
-              <input id="od-email" type="email" required placeholder="jane@example.com">
-            </div>
-            <div class="field">
-              <label for="od-phone">Phone Number *</label>
-              <input id="od-phone" type="tel" required placeholder="082 123 4567">
-            </div>
+          <div class="field">
+            <label for="od-email">Email *</label>
+            <input id="od-email" type="email" required placeholder="jane@example.com">
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-            <div class="field">
-              <label for="od-date">Event Date</label>
-              <input id="od-date" type="date">
-            </div>
-            <div class="field">
-              <label for="od-tier">Tier</label>
-              <select id="od-tier">
-                <option value="">Select a tier...</option>
-                <option>Bud — R2,500</option>
-                <option>Bloom — R3,500</option>
-                <option>Blossom — R6,500</option>
-                <option>Wildflower — From R9,000</option>
-                <option>Not sure yet</option>
-              </select>
-            </div>
+          <div class="field">
+            <label for="od-phone">Phone Number *</label>
+            <input id="od-phone" type="tel" required placeholder="082 123 4567">
+          </div>
+          <div class="field">
+            <label for="od-date">Event Date</label>
+            <input id="od-date" type="date">
+          </div>
+          <div class="field">
+            <label for="od-tier">Tier / Backdrop Size</label>
+            <select id="od-tier">
+              <option value="">Select a tier...</option>
+              <option>Bud — R2,500</option>
+              <option>Bloom — R3,500</option>
+              <option>Blossom — R6,500</option>
+              <option>Wildflower — From R9,000</option>
+              <option>Not sure yet</option>
+            </select>
           </div>
           <div class="field">
             <label for="od-location">Location / Address *</label>
             <input id="od-location" type="text" required placeholder="Venue name or address">
           </div>
           <div class="field">
-            <label for="od-backdrop-size">Backdrop Size</label>
-            <input id="od-backdrop-size" type="text" placeholder="e.g. single panel, double panel, multi-panel">
+            <label for="od-theme">Theme of Decor</label>
+            <input id="od-theme" type="text" placeholder="e.g. jungle safari, princess pink, soft neutrals">
           </div>
           <div class="field">
             <label for="od-notes">Extra Info / Comments</label>
-            <textarea id="od-notes" rows="4" placeholder="Colours, theme, anything else we should know..."></textarea>
+            <textarea id="od-notes" rows="4" placeholder="Colours, anything else we should know..."></textarea>
           </div>
 
           <p id="offsite-submit-error" style="margin:0;font-size:13px;color:#b34747;"></p>
