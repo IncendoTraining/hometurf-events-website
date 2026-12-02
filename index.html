@@ -192,9 +192,9 @@
   <!-- PACKAGES -->
   <section id="packages" class="section-pad" style="background:var(--cream2);border-radius:36px;display:flex;flex-direction:column;gap:32px;">
     <div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;">
-      <span class="eyebrow">Party Packages</span>
-      <h2 style="margin:0;font-size:34px;">Choose your perfect package</h2>
-      <p style="margin:0;color:var(--ink-soft);font-size:16px;max-width:560px;">Pick your type of celebration below to see the packages built for it. Every package includes the venue time and inclusions shown — add extras to make it yours.</p>
+      <span id="pkg-section-eyebrow" class="eyebrow">Party Packages</span>
+      <h2 id="pkg-section-heading" style="margin:0;font-size:34px;">Choose your perfect package</h2>
+      <p id="pkg-section-subtext" style="margin:0;color:var(--ink-soft);font-size:16px;max-width:560px;">Pick your type of celebration below to see the packages built for it. Every package includes the venue time and inclusions shown — add extras to make it yours.</p>
     </div>
 
     <div id="pkg-selected-banner"></div>
@@ -205,7 +205,7 @@
     <div id="pkg-cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr));gap:22px;"></div>
 
     <!-- Add-ons -->
-    <div style="display:flex;flex-direction:column;gap:24px;margin-top:10px;">
+    <div id="pkg-addons-block" style="display:flex;flex-direction:column;gap:24px;margin-top:10px;">
       <div style="text-align:center;">
         <span class="eyebrow">Extra Add-Ons</span>
         <h3 style="margin:8px 0 0;font-size:22px;">Make it extra special</h3>
@@ -213,6 +213,77 @@
       </div>
       <div id="addon-groups" style="display:flex;flex-direction:column;gap:24px;"></div>
       <p style="margin:4px 0 0;text-align:center;color:var(--ink-soft);font-size:13px;">Add-on pricing is available on request and depends on your selections. We can customize anything you need — just ask!</p>
+    </div>
+
+    <!-- Off-Site Decor: a completely separate, lightweight inquiry flow.
+         Not linked to the venue calendar, package selection, or add-ons —
+         this is a simple "tell us what you want, we'll quote you" form that
+         saves to its own table and emails confirmation + an admin alert. -->
+    <div id="offsite-decor-block" style="display:none;flex-direction:column;gap:28px;">
+      <div id="offsite-tier-cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr));gap:22px;"></div>
+
+      <div class="card" style="padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;background:var(--ink);color:#fff;">
+        <span style="font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;">Transport &amp; Booking</span>
+        <span style="font-size:14px;color:#fffdf8dd;">Transport fees will be quoted in your invoice. A 50% deposit is required to secure your booking.</span>
+      </div>
+
+      <div class="card" style="padding:32px;display:flex;flex-direction:column;gap:20px;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box;">
+        <div style="text-align:center;display:flex;flex-direction:column;gap:6px;">
+          <h3 style="margin:0;font-size:22px;">Tell us about your setup</h3>
+          <p style="margin:0;color:var(--ink-soft);font-size:14px;line-height:1.5;">Share a few details and we'll check availability and send you a quote by email — this doesn't check our venue calendar, so there's no date to pick here.</p>
+        </div>
+
+        <div id="offsite-form-success" style="display:none;"></div>
+
+        <form id="offsite-decor-form" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="field">
+            <label for="od-name">Full Name *</label>
+            <input id="od-name" type="text" required placeholder="Jane Doe">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="field">
+              <label for="od-email">Email *</label>
+              <input id="od-email" type="email" required placeholder="jane@example.com">
+            </div>
+            <div class="field">
+              <label for="od-phone">Phone Number *</label>
+              <input id="od-phone" type="tel" required placeholder="082 123 4567">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="field">
+              <label for="od-date">Event Date</label>
+              <input id="od-date" type="date">
+            </div>
+            <div class="field">
+              <label for="od-tier">Tier</label>
+              <select id="od-tier">
+                <option value="">Select a tier...</option>
+                <option>Bud — R2,500</option>
+                <option>Bloom — R3,500</option>
+                <option>Blossom — R6,500</option>
+                <option>Wildflower — From R9,000</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="od-location">Location / Address *</label>
+            <input id="od-location" type="text" required placeholder="Venue name or address">
+          </div>
+          <div class="field">
+            <label for="od-backdrop-size">Backdrop Size</label>
+            <input id="od-backdrop-size" type="text" placeholder="e.g. single panel, double panel, multi-panel">
+          </div>
+          <div class="field">
+            <label for="od-notes">Extra Info / Comments</label>
+            <textarea id="od-notes" rows="4" placeholder="Colours, theme, anything else we should know..."></textarea>
+          </div>
+
+          <p id="offsite-submit-error" style="margin:0;font-size:13px;color:#b34747;"></p>
+          <button id="offsite-submit" type="submit" class="btn" style="background:var(--ink);color:#fff;width:100%;justify-content:center;">Send Inquiry</button>
+        </form>
+      </div>
     </div>
   </section>
 

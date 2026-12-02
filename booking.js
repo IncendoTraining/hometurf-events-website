@@ -30,6 +30,19 @@ const timeSlotLabels = [
 const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const categories = ['Kids Birthday', 'Bridal', 'Baby Shower'];
+// "Off-Site Decor" is a 4th pill alongside the real package categories, but
+// it's not a package category at all — selecting it swaps the whole Packages
+// section over to the separate off-site decor tier info + inquiry form
+// (see renderCategories/render below). It deliberately never appears in
+// `categories` or `categoryToEventType`, since neither the package grid nor
+// the auto-filled Event Type logic applies to it.
+const OFFSITE_TAB = 'Off-Site Decor';
+const offsiteTiers = [
+  { name: 'Bud', price: 'R2,500', includes: ['Curated balloon garland', 'Custom backdrop', 'Themed prop or plinth', 'Styling touches'] },
+  { name: 'Bloom', price: 'R3,500', includes: ['Fuller balloon garland', 'Double backdrop panels', 'Themed prop + plinth', 'Styling touches'] },
+  { name: 'Blossom', price: 'R6,500', includes: ['Large balloon garland', 'Multi-panel backdrop', 'Softplay & bubble house', 'Styling touches'] },
+  { name: 'Wildflower', price: 'From R9,000', includes: ['Large balloon garland', 'Multi-panel backdrop', 'Multiple props + plinths', 'Softplay, bubble house & more'] },
+];
 // Maps the package-category tab (Step 2) to the matching "Event Type" wording,
 // so the booking form can fill that field in automatically instead of asking
 // the visitor to answer essentially the same question twice.
@@ -222,8 +235,28 @@ function isoDate(year, month, day) {
 function render() {
   renderSelectedBanner();
   renderCategories();
-  renderPackageCards();
-  renderAddonGroups();
+
+  const isOffsite = state.activeCategory === OFFSITE_TAB;
+  // Off-Site Decor swaps out the package grid + add-ons entirely for its own
+  // tier cards + inquiry form — it's a separate workflow, not another
+  // package category, so none of the venue-booking rendering below applies.
+  document.getElementById('pkg-cards').style.display = isOffsite ? 'none' : '';
+  document.getElementById('pkg-addons-block').style.display = isOffsite ? 'none' : '';
+  document.getElementById('offsite-decor-block').style.display = isOffsite ? 'flex' : 'none';
+
+  document.getElementById('pkg-section-eyebrow').textContent = isOffsite ? 'Off-Site Decor' : 'Party Packages';
+  document.getElementById('pkg-section-heading').textContent = isOffsite ? 'Bring HomeTurf styling to your venue' : 'Choose your perfect package';
+  document.getElementById('pkg-section-subtext').textContent = isOffsite
+    ? "Delivered and installed at your venue — colours, themes, and styling are fully customizable. Pick a tier below, then send us your details."
+    : 'Pick your type of celebration below to see the packages built for it. Every package includes the venue time and inclusions shown — add extras to make it yours.';
+
+  if (isOffsite) {
+    renderOffsiteTierCards();
+  } else {
+    renderPackageCards();
+    renderAddonGroups();
+  }
+
   renderCalendar();
   renderTimeSlots();
   renderSelectionSummary();
@@ -246,7 +279,11 @@ function renderSelectedBanner() {
 function renderCategories() {
   const el = document.getElementById('pkg-categories');
   el.innerHTML = '';
-  categories.forEach((cat) => {
+  // Off-Site Decor is appended after the real package categories — same pill
+  // styling, so it reads as "one more option", but it's handled separately
+  // in render() since it isn't a package category.
+  const allTabs = categories.concat([OFFSITE_TAB]);
+  allTabs.forEach((cat) => {
     const isActive = cat === state.activeCategory;
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -254,6 +291,24 @@ function renderCategories() {
     btn.style.cssText = `padding:10px 20px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;background:${isActive ? 'var(--sage)' : '#fff'};color:${isActive ? '#fff' : 'var(--ink)'};border:1.5px solid ${isActive ? 'var(--sage)' : 'var(--line)'};`;
     btn.addEventListener('click', () => { state.activeCategory = cat; render(); });
     el.appendChild(btn);
+  });
+}
+
+function renderOffsiteTierCards() {
+  const el = document.getElementById('offsite-tier-cards');
+  el.innerHTML = '';
+  offsiteTiers.forEach((tier) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cssText = 'padding:28px;display:flex;flex-direction:column;gap:14px;';
+    const includesHtml = tier.includes.map((t) => `<li style="margin-bottom:3px;">${escapeHtml(t)}</li>`).join('');
+    card.innerHTML = `
+      <h3 style="margin:0;font-size:20px;">${escapeHtml(tier.name)}</h3>
+      <span style="font-size:26px;font-weight:800;">${escapeHtml(tier.price)}</span>
+      <span style="font-size:12px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;">Includes</span>
+      <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-soft);line-height:1.65;">${includesHtml}</ul>
+    `;
+    el.appendChild(card);
   });
 }
 
@@ -667,6 +722,41 @@ async function sendBookingConfirmationEmails(fields) {
   }
 }
 
+// Off-Site Decor inquiries are a separate table entirely (see
+// offsite_decor_inquiries migration) — no calendar date/time slot, no
+// package or add-ons, since this doesn't touch venue availability at all.
+async function submitOffsiteInquiry(fields) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/offsite_decor_inquiries`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_KEY,
+      'Prefer': 'return=minimal',
+    },
+    body: JSON.stringify(fields),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error('Off-site decor inquiry insert failed: ' + res.status + ' ' + text);
+  }
+}
+
+async function sendOffsiteInquiryEmails(fields) {
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-offsite-decor-confirmation`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+      },
+      body: JSON.stringify(fields),
+    });
+  } catch (err) {
+    console.error('Off-site decor confirmation email request failed:', err);
+  }
+}
+
 function initEvents() {
   document.getElementById('cal-prev').addEventListener('click', prevMonth);
   document.getElementById('cal-next').addEventListener('click', nextMonth);
@@ -765,6 +855,69 @@ function initEvents() {
       state.submitting = false;
       state.submitError = "Sorry, something went wrong saving your request — please email us directly at hometurfeventsdbn@gmail.com so we don't miss it.";
       renderSubmitState();
+    }
+  });
+
+  // Off-Site Decor inquiry form: entirely independent of the venue booking
+  // form above — its own submitting/error state kept as local variables
+  // rather than on `state`, since the two forms can be interacted with
+  // independently and shouldn't share a "submitting" flag.
+  let offsiteSubmitting = false;
+  document.getElementById('offsite-decor-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (offsiteSubmitting) return;
+
+    const form = e.target;
+    const val = (id) => {
+      const el = form.querySelector('#' + id);
+      return el ? el.value.trim() : '';
+    };
+    const name = val('od-name');
+    const email = val('od-email');
+    const phone = val('od-phone');
+    const date = val('od-date');
+    const tier = val('od-tier');
+    const location = val('od-location');
+    const backdropSize = val('od-backdrop-size');
+    const notes = val('od-notes');
+
+    const errEl = document.getElementById('offsite-submit-error');
+    const btn = document.getElementById('offsite-submit');
+
+    if (!name || !email || !phone || !location) {
+      errEl.textContent = 'Please fill in your name, email, phone, and location before sending.';
+      return;
+    }
+
+    offsiteSubmitting = true;
+    errEl.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    try {
+      await submitOffsiteInquiry({
+        full_name: name,
+        email: email,
+        phone: phone,
+        event_date: date || null,
+        tier_label: tier || null,
+        location: location,
+        backdrop_size: backdropSize || null,
+        notes: notes || null,
+      });
+
+      sendOffsiteInquiryEmails({ name, email, phone, date, tier, location, backdropSize, notes });
+
+      form.style.display = 'none';
+      document.getElementById('offsite-form-success').style.display = '';
+      document.getElementById('offsite-form-success').innerHTML =
+        '<div style="background:var(--cream2);border-radius:14px;padding:18px 20px;color:var(--sage-dark);font-weight:700;font-size:15px;line-height:1.5;">✓ Thanks — your inquiry is in! Check your inbox for a confirmation email, and we\'ll follow up with availability and a quote.</div>';
+    } catch (err) {
+      console.error(err);
+      offsiteSubmitting = false;
+      btn.disabled = false;
+      btn.textContent = 'Send Inquiry';
+      errEl.textContent = "Sorry, something went wrong sending your inquiry — please email us directly at hometurfeventsdbn@gmail.com so we don't miss it.";
     }
   });
 }
