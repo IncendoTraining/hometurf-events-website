@@ -18,7 +18,7 @@ const state = {
   // a bigger package, or add extras on top, from there.
   selectedPackage: 'Sprout',
   selectedAddons: {},
-  openAddonGroups: {}, // { [groupName]: true } — which accordion sections are expanded
+  openAddonGroup: null, // name of the single accordion section currently expanded (or null if none)
   termsAccepted: false,
   bookedSlots: [], // [{booking_date:'YYYY-MM-DD', time_slot, status}]
 };
@@ -295,7 +295,9 @@ function toggleAddon(id) {
 }
 
 function toggleAddonGroup(groupName) {
-  state.openAddonGroups[groupName] = !state.openAddonGroups[groupName];
+  // Only one accordion section open at a time: clicking the open one closes it,
+  // clicking a different one opens it and closes whichever was open before.
+  state.openAddonGroup = state.openAddonGroup === groupName ? null : groupName;
   render();
 }
 
@@ -305,7 +307,7 @@ function renderAddonGroups() {
   const includedIds = packageIncludedAddons[state.selectedPackage] || [];
   addonGroups.forEach((grp) => {
     const selectedCount = grp.items.filter((a) => includedIds.includes(a.id) || !!state.selectedAddons[a.id]).length;
-    const isOpen = !!state.openAddonGroups[grp.group];
+    const isOpen = state.openAddonGroup === grp.group;
 
     const wrap = document.createElement('div');
     wrap.style.cssText = 'display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;';
