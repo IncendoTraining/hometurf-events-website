@@ -970,9 +970,14 @@ function initEvents() {
       sendOffsiteInquiryEmails({ name, email, phone, date, tier, location, theme, notes });
 
       form.style.display = 'none';
-      document.getElementById('offsite-form-success').style.display = '';
-      document.getElementById('offsite-form-success').innerHTML =
+      const successEl = document.getElementById('offsite-form-success');
+      successEl.style.display = '';
+      successEl.innerHTML =
         '<div style="background:var(--cream2);border-radius:14px;padding:18px 20px;color:var(--sage-dark);font-weight:700;font-size:15px;line-height:1.5;">✓ Thanks — your inquiry is in! Check your inbox for a confirmation email, and we\'ll follow up with availability and a quote.</div>';
+      // The off-site form can be scrolled quite far down by the time someone
+      // hits Send, so without this the confirmation appears off-screen and
+      // it can look like nothing happened.
+      successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (err) {
       console.error(err);
       offsiteSubmitting = false;
