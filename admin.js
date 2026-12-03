@@ -101,6 +101,27 @@ async function setStatus(id, status) {
   await loadBookings();
 }
 
+// Splits on commas that are NOT inside parentheses, so an add-on label that
+// itself contains a comma — e.g. "Photography (2hrs, HomeTurf Media)" —
+// survives as one item instead of being torn in two at the inner comma.
+function splitTopLevelCommas(s) {
+  const out = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of s) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) {
+      out.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out.filter(Boolean);
+}
+
 // The booking form saves add-ons as one string, e.g.:
 //   "Included with package: A, B, C | Extra add-ons requested: D, E"
 // Split it back into its two groups so the admin view can show "Included"
@@ -113,9 +134,9 @@ function parseAddonsLabel(label) {
     const includedMatch = trimmed.match(/^Included with package:\s*(.*)$/i);
     const extraMatch = trimmed.match(/^Extra add-ons requested:\s*(.*)$/i);
     if (includedMatch && includedMatch[1]) {
-      result.included = includedMatch[1].split(',').map((s) => s.trim()).filter(Boolean);
+      result.included = splitTopLevelCommas(includedMatch[1]);
     } else if (extraMatch && extraMatch[1]) {
-      result.extra = extraMatch[1].split(',').map((s) => s.trim()).filter(Boolean);
+      result.extra = splitTopLevelCommas(extraMatch[1]);
     }
   });
   return result;
