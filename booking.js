@@ -4,6 +4,18 @@
 const SUPABASE_URL = 'https://ykgsgdluushttqtmvvji.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_VrJWlNWU-ZIGcdwVLtNCxQ_allWKR1a';
 
+// Real photos from past events, shown in the homepage gallery. Each photo can
+// carry more than one category tag (e.g. a race-car birthday shot is both
+// "Birthday" and "Decor") so it can show up under more than one filter chip.
+// Add new entries here as more photos come in — no other code needs to change.
+const galleryPhotos = [
+  { src: './assets/gallery/gallery-01.jpg', alt: 'Ball pit and soft-play area set up for a kids birthday party', categories: ['Birthday', 'Venue'] },
+  { src: './assets/gallery/gallery-02.jpg', alt: 'Race-car themed party table setup with bubble tent and balloon garland', categories: ['Birthday', 'Decor'] },
+  { src: './assets/gallery/gallery-03.jpg', alt: 'Race-car themed drinks station with checkered flag bunting', categories: ['Birthday', 'Decor'] },
+  { src: './assets/gallery/gallery-04.jpg', alt: 'First birthday race-car themed dessert table and balloon backdrop', categories: ['Birthday', 'Decor'] },
+];
+let activeGalleryFilter = 'All';
+
 const state = {
   submitted: false,
   submitting: false,
@@ -943,8 +955,41 @@ function initEvents() {
   });
 }
 
+function renderGallery() {
+  const grid = document.getElementById('gallery-grid');
+  if (!grid) return;
+  const photos = activeGalleryFilter === 'All'
+    ? galleryPhotos
+    : galleryPhotos.filter((p) => p.categories.includes(activeGalleryFilter));
+
+  if (photos.length === 0) {
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--ink-soft);font-size:14px;margin:0;">No photos in this category yet — check back soon!</p>';
+    return;
+  }
+
+  grid.innerHTML = photos.map((p) => `
+    <div style="aspect-ratio:4/5;border-radius:20px;overflow:hidden;">
+      <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.alt)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
+    </div>
+  `).join('');
+}
+
+function initGalleryFilters() {
+  const container = document.getElementById('gallery-chips');
+  if (!container) return;
+  container.querySelectorAll('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeGalleryFilter = chip.dataset.filter;
+      container.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+      renderGallery();
+    });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initEvents();
   render();
   fetchBookedSlots();
+  initGalleryFilters();
+  renderGallery();
 });
