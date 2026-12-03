@@ -78,9 +78,9 @@ const categories = ['Kids Birthday', 'Bridal', 'Baby Shower'];
 // the auto-filled Event Type logic applies to it.
 const OFFSITE_TAB = 'Off-Site Decor';
 const offsiteTiers = [
-  { name: 'Bud', price: 'R2,500', image: './assets/offsite-tiers/bud.jpg', includes: ['Curated balloon garland', 'Custom backdrop', 'Themed prop or plinth', 'Styling touches'] },
-  { name: 'Bloom', price: 'R3,500', image: './assets/offsite-tiers/bloom.jpg', includes: ['Fuller balloon garland', 'Double backdrop panels', 'Themed prop + plinth', 'Styling touches'] },
-  { name: 'Blossom', price: 'R6,500', image: './assets/offsite-tiers/blossom.jpg', includes: ['Large balloon garland', 'Multi-panel backdrop', 'Themed props + plinths', 'Styling touches'] },
+  { name: 'Bud', price: 'R3,000', image: './assets/offsite-tiers/bud.jpg', includes: ['Curated balloon garland', 'Custom backdrop', 'Themed prop or plinth', 'Styling touches'] },
+  { name: 'Bloom', price: 'R4,500', image: './assets/offsite-tiers/bloom.jpg', includes: ['Fuller balloon garland', 'Double backdrop panels', 'Themed prop + plinth', 'Styling touches'] },
+  { name: 'Blossom', price: 'R7,500', image: './assets/offsite-tiers/blossom.jpg', includes: ['Large balloon garland', 'Multi-panel backdrop', 'Themed props + plinths', 'Styling touches'] },
   { name: 'Wildflower', price: 'From R9,000', image: './assets/offsite-tiers/wildflower.jpg', includes: ['Large balloon garland', 'Multi-panel backdrop', 'Multiple props + plinths', 'Fully custom styling & extras'] },
 ];
 // Maps the package-category tab (Step 2) to the matching "Event Type" wording,
