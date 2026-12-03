@@ -282,11 +282,10 @@ function renderSelectedBanner(isOffsite) {
 function renderCategories() {
   const el = document.getElementById('pkg-categories');
   el.innerHTML = '';
-  // Off-Site Decor is appended after the real package categories — same pill
-  // styling, so it reads as "one more option", but it's handled separately
-  // in render() since it isn't a package category.
-  const allTabs = categories.concat([OFFSITE_TAB]);
-  allTabs.forEach((cat) => {
+  // Off-Site Decor gets its own visual treatment — a dashed, tan-accented
+  // pill set apart with a thin divider — so it reads as a different kind of
+  // request (an off-site quote inquiry), not just a 4th venue package.
+  categories.forEach((cat) => {
     const isActive = cat === state.activeCategory;
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -295,6 +294,19 @@ function renderCategories() {
     btn.addEventListener('click', () => { state.activeCategory = cat; render(); });
     el.appendChild(btn);
   });
+
+  const divider = document.createElement('span');
+  divider.setAttribute('aria-hidden', 'true');
+  divider.style.cssText = 'width:1px;height:28px;align-self:center;background:var(--line);margin:0 4px;';
+  el.appendChild(divider);
+
+  const isOffsiteActive = state.activeCategory === OFFSITE_TAB;
+  const offsiteBtn = document.createElement('button');
+  offsiteBtn.type = 'button';
+  offsiteBtn.textContent = '✨ Off-Site Decor';
+  offsiteBtn.style.cssText = `padding:10px 20px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;background:${isOffsiteActive ? 'var(--ink)' : 'var(--tan)'};color:${isOffsiteActive ? '#fff' : 'var(--ink)'};border:1.5px dashed ${isOffsiteActive ? 'var(--ink)' : 'var(--ink-soft)'};`;
+  offsiteBtn.addEventListener('click', () => { state.activeCategory = OFFSITE_TAB; render(); });
+  el.appendChild(offsiteBtn);
 }
 
 function renderOffsiteTierCards() {
