@@ -318,7 +318,7 @@ function renderOffsiteTierCards() {
     card.style.cssText = 'padding:0;display:flex;flex-direction:column;gap:14px;overflow:hidden;';
     const includesHtml = tier.includes.map((t) => `<li style="margin-bottom:3px;">${escapeHtml(t)}</li>`).join('');
     const imageHtml = tier.image
-      ? `<img src="${escapeHtml(tier.image)}" alt="${escapeHtml(tier.name)} off-site decor setup example" loading="lazy" style="width:100%;height:220px;object-fit:cover;display:block;">`
+      ? `<img src="${escapeHtml(tier.image)}" alt="${escapeHtml(tier.name)} off-site decor setup example" loading="lazy" style="width:100%;height:220px;object-fit:contain;object-position:center;background:var(--cream);display:block;">`
       : '';
     card.innerHTML = `
       ${imageHtml}
