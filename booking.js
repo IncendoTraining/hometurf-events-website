@@ -652,11 +652,11 @@ function renderSelectionSummary() {
     el.innerHTML = `<div class="card" style="padding:20px 24px;background:var(--cream2);border:none;"><span style="font-size:13.5px;color:var(--ink-soft);">No package or add-ons picked yet.</span></div>`;
     return;
   }
-  el.innerHTML = `<div class="card" style="padding:22px 24px;background:var(--cream2);border:none;display:flex;flex-direction:column;gap:14px;">
+  el.innerHTML = `<div class="card" style="padding:22px 24px;background:var(--cream2);border:none;display:flex;flex-direction:column;gap:14px;min-width:0;box-sizing:border-box;">
     ${rows.map((row) => `
-      <div style="display:flex;flex-direction:column;gap:3px;">
+      <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
         <span style="font-size:11.5px;font-weight:800;color:var(--sage-dark);text-transform:uppercase;letter-spacing:.05em;">${escapeHtml(row.label)}</span>
-        <span style="font-size:14px;color:var(--ink);line-height:1.5;">${escapeHtml(row.value)}</span>
+        <span style="font-size:14px;color:var(--ink);line-height:1.5;overflow-wrap:break-word;">${escapeHtml(row.value)}</span>
       </div>`).join('')}
   </div>`;
 }
