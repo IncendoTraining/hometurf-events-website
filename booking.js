@@ -322,7 +322,7 @@ function renderSelectedBanner(isOffsite) {
 function renderCategories() {
   const el = document.getElementById('pkg-categories');
   el.innerHTML = '';
-  // Off-Site Decor gets its own visual treatment — a dashed, tan-accented
+  // Off-Site Decor gets its own visual treatment — a dashed, navy-accented
   // pill set apart with a thin divider — so it reads as a different kind of
   // request (an off-site quote inquiry), not just a 4th venue package.
   categories.forEach((cat) => {
@@ -343,8 +343,8 @@ function renderCategories() {
   const isOffsiteActive = state.activeCategory === OFFSITE_TAB;
   const offsiteBtn = document.createElement('button');
   offsiteBtn.type = 'button';
-  offsiteBtn.textContent = '✨ Off-Site Decor';
-  offsiteBtn.style.cssText = `padding:10px 20px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;background:${isOffsiteActive ? 'var(--ink)' : 'var(--tan)'};color:${isOffsiteActive ? '#fff' : 'var(--ink)'};border:1.5px dashed ${isOffsiteActive ? 'var(--ink)' : 'var(--ink-soft)'};`;
+  offsiteBtn.textContent = 'Off-Site Decor';
+  offsiteBtn.style.cssText = `padding:10px 20px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;background:${isOffsiteActive ? 'var(--navy)' : '#fff'};color:${isOffsiteActive ? '#fff' : 'var(--navy)'};border:1.5px dashed ${isOffsiteActive ? 'var(--navy)' : 'var(--navy-light)'};`;
   offsiteBtn.addEventListener('click', () => { state.activeCategory = OFFSITE_TAB; render(); });
   el.appendChild(offsiteBtn);
 }
