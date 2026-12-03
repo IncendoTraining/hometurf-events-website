@@ -970,13 +970,17 @@ function renderGallery() {
     ? galleryPhotos
     : galleryPhotos.filter((p) => p.categories.includes(activeGalleryFilter));
 
+  grid.scrollLeft = 0;
+
   if (photos.length === 0) {
-    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--ink-soft);font-size:14px;margin:0;">No photos in this category yet — check back soon!</p>';
+    grid.style.display = 'block';
+    grid.innerHTML = '<p style="text-align:center;color:var(--ink-soft);font-size:14px;margin:0;">No photos in this category yet — check back soon!</p>';
     return;
   }
 
+  grid.style.display = 'flex';
   grid.innerHTML = photos.map((p) => `
-    <div style="aspect-ratio:4/5;border-radius:20px;overflow:hidden;">
+    <div class="gallery-item">
       <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.alt)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
     </div>
   `).join('');
@@ -992,6 +996,18 @@ function initGalleryFilters() {
       renderGallery();
     });
   });
+
+  const grid = document.getElementById('gallery-grid');
+  const prevBtn = document.getElementById('gallery-prev');
+  const nextBtn = document.getElementById('gallery-next');
+  if (grid && prevBtn && nextBtn) {
+    const scrollByAmount = () => {
+      const item = grid.querySelector('.gallery-item');
+      return item ? item.getBoundingClientRect().width + 18 : 258;
+    };
+    prevBtn.addEventListener('click', () => grid.scrollBy({ left: -scrollByAmount(), behavior: 'smooth' }));
+    nextBtn.addEventListener('click', () => grid.scrollBy({ left: scrollByAmount(), behavior: 'smooth' }));
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
