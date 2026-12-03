@@ -38,10 +38,10 @@ const categories = ['Kids Birthday', 'Bridal', 'Baby Shower'];
 // the auto-filled Event Type logic applies to it.
 const OFFSITE_TAB = 'Off-Site Decor';
 const offsiteTiers = [
-  { name: 'Bud', price: 'R2,500', includes: ['Curated balloon garland', 'Custom backdrop', 'Themed prop or plinth', 'Styling touches'] },
-  { name: 'Bloom', price: 'R3,500', includes: ['Fuller balloon garland', 'Double backdrop panels', 'Themed prop + plinth', 'Styling touches'] },
-  { name: 'Blossom', price: 'R6,500', includes: ['Large balloon garland', 'Multi-panel backdrop', 'Softplay & bubble house', 'Styling touches'] },
-  { name: 'Wildflower', price: 'From R9,000', includes: ['Large balloon garland', 'Multi-panel backdrop', 'Multiple props + plinths', 'Softplay, bubble house & more'] },
+  { name: 'Bud', price: 'R2,500', image: './assets/offsite-tiers/bud.jpg', includes: ['Curated balloon garland', 'Custom backdrop', 'Themed prop or plinth', 'Styling touches'] },
+  { name: 'Bloom', price: 'R3,500', image: './assets/offsite-tiers/bloom.jpg', includes: ['Fuller balloon garland', 'Double backdrop panels', 'Themed prop + plinth', 'Styling touches'] },
+  { name: 'Blossom', price: 'R6,500', image: './assets/offsite-tiers/blossom.jpg', includes: ['Large balloon garland', 'Multi-panel backdrop', 'Softplay & bubble house', 'Styling touches'] },
+  { name: 'Wildflower', price: 'From R9,000', image: './assets/offsite-tiers/wildflower.jpg', includes: ['Large balloon garland', 'Multi-panel backdrop', 'Multiple props + plinths', 'Softplay, bubble house & more'] },
 ];
 // Maps the package-category tab (Step 2) to the matching "Event Type" wording,
 // so the booking form can fill that field in automatically instead of asking
@@ -303,13 +303,19 @@ function renderOffsiteTierCards() {
   offsiteTiers.forEach((tier) => {
     const card = document.createElement('div');
     card.className = 'card';
-    card.style.cssText = 'padding:28px;display:flex;flex-direction:column;gap:14px;';
+    card.style.cssText = 'padding:0;display:flex;flex-direction:column;gap:14px;overflow:hidden;';
     const includesHtml = tier.includes.map((t) => `<li style="margin-bottom:3px;">${escapeHtml(t)}</li>`).join('');
+    const imageHtml = tier.image
+      ? `<img src="${escapeHtml(tier.image)}" alt="${escapeHtml(tier.name)} off-site decor setup example" loading="lazy" style="width:100%;height:220px;object-fit:cover;display:block;">`
+      : '';
     card.innerHTML = `
-      <h3 style="margin:0;font-size:20px;">${escapeHtml(tier.name)}</h3>
-      <span style="font-size:26px;font-weight:800;">${escapeHtml(tier.price)}</span>
-      <span style="font-size:12px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;">Includes</span>
-      <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-soft);line-height:1.65;">${includesHtml}</ul>
+      ${imageHtml}
+      <div style="padding:${tier.image ? '0 28px 28px' : '28px'};display:flex;flex-direction:column;gap:14px;">
+        <h3 style="margin:0;font-size:20px;">${escapeHtml(tier.name)}</h3>
+        <span style="font-size:26px;font-weight:800;">${escapeHtml(tier.price)}</span>
+        <span style="font-size:12px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;">Includes</span>
+        <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-soft);line-height:1.65;">${includesHtml}</ul>
+      </div>
     `;
     el.appendChild(card);
   });
