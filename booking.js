@@ -478,8 +478,8 @@ function renderAddonGroups() {
         const boxStyle = `width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:${isIncluded ? 'var(--sage-dark)' : '#fff'};background:${isIncluded ? '#fff' : (isOn ? 'var(--sage)' : 'transparent')};border:1.5px solid ${isIncluded ? '#fff' : (isOn ? 'var(--sage)' : 'var(--line)')};`;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.style.cssText = `display:inline-flex;align-items:flex-start;gap:8px;padding:12px 18px;border-radius:18px;font-size:14px;font-weight:600;cursor:${cursor};background:${bg};border:1.5px solid ${border};color:${textColor};text-align:left;`;
-        btn.innerHTML = `<span style="${boxStyle}flex:none;margin-top:2px;">${isOn ? '✓' : ''}</span><span>${escapeHtml(a.label)} <span style="opacity:.85;font-weight:400;">· ${escapeHtml(isIncluded ? 'Included in package' : a.note)}</span></span>`;
+        btn.style.cssText = `display:flex;align-items:flex-start;gap:8px;padding:12px 18px;border-radius:18px;font-size:14px;font-weight:600;cursor:${cursor};background:${bg};border:1.5px solid ${border};color:${textColor};text-align:left;max-width:100%;box-sizing:border-box;`;
+        btn.innerHTML = `<span style="${boxStyle}flex:none;margin-top:2px;">${isOn ? '✓' : ''}</span><span style="min-width:0;overflow-wrap:break-word;">${escapeHtml(a.label)} <span style="opacity:.85;font-weight:400;">· ${escapeHtml(isIncluded ? 'Included in package' : a.note)}</span></span>`;
         btn.addEventListener('click', () => toggleAddon(a.id));
         row.appendChild(btn);
       });
