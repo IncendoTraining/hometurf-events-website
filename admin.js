@@ -10,6 +10,22 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let allBookings = [];
 let activeFilter = 'all';
+let editingId = null;
+
+// Package names offered in the edit dropdown. Kept as a flat list of names
+// here (not the full booking.js package data with pricing/includes, which
+// the booking page owns) since the admin form only needs to relabel which
+// package a booking is recorded under — the venue-side price adjustment, if
+// any, is handled directly with the client rather than recomputed here.
+const editPackageOptions = [
+  'Sprout', 'Splash', 'Bud', 'Bloom', 'Blossom', 'Wildflower',
+  'Bridal', 'Bridal 2.0', 'Baby', 'Baby 2.0',
+  'Off-Site Decor — Bud', 'Off-Site Decor — Bloom', 'Off-Site Decor — Blossom', 'Off-Site Decor — Wildflower',
+];
+const editTimeSlotOptions = [
+  '09:00 – 12:00', '10:00 – 13:00', '11:00 – 14:00',
+  '12:00 – 15:00', '13:00 – 16:00', '14:00 – 17:00',
+];
 
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -108,6 +124,12 @@ function parseAddonsLabel(label) {
 function buildActionButtons(b) {
   const wrap = document.createElement('div');
   wrap.className = 'bc-actions';
+  const editBtn = document.createElement('button');
+  editBtn.className = 'pill-btn';
+  editBtn.type = 'button';
+  editBtn.textContent = 'Edit';
+  editBtn.addEventListener('click', () => openEditModal(b));
+  wrap.appendChild(editBtn);
   if (b.status !== 'confirmed') {
     const confirmBtn = document.createElement('button');
     confirmBtn.className = 'pill-btn';
@@ -230,6 +252,115 @@ function renderTable() {
   });
 }
 
+// --- Edit modal --------------------------------------------------------
+
+function populateEditSelects() {
+  const pkgSel = document.getElementById('edit-package');
+  if (!pkgSel.childElementCount) {
+    pkgSel.innerHTML = '<option value="">— No package —</option>' +
+      editPackageOptions.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+  }
+  const timeSel = document.getElementById('edit-time');
+  if (!timeSel.childElementCount) {
+    timeSel.innerHTML = editTimeSlotOptions.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  }
+}
+
+function openEditModal(b) {
+  populateEditSelects();
+  editingId = b.id;
+  document.getElementById('edit-error').textContent = '';
+  document.getElementById('edit-conflict').classList.remove('show');
+
+  document.getElementById('edit-name').value = b.full_name || '';
+  document.getElementById('edit-email').value = b.email || '';
+  document.getElementById('edit-phone').value = b.phone || '';
+  document.getElementById('edit-status').value = b.status || 'pending';
+  document.getElementById('edit-date').value = b.booking_date || '';
+  const timeSel = document.getElementById('edit-time');
+  // The booking may have been made with a time slot that isn't in the
+  // current fixed list (e.g. legacy data) — add it as a one-off option
+  // rather than silently dropping it when the modal opens.
+  if (b.time_slot && !editTimeSlotOptions.includes(b.time_slot)) {
+    const opt = document.createElement('option');
+    opt.value = b.time_slot;
+    opt.textContent = b.time_slot;
+    timeSel.insertBefore(opt, timeSel.firstChild);
+  }
+  timeSel.value = b.time_slot || editTimeSlotOptions[0];
+  document.getElementById('edit-type').value = b.event_type || '';
+  document.getElementById('edit-theme').value = b.theme || '';
+  document.getElementById('edit-age').value = b.birthday_age || '';
+  document.getElementById('edit-guests-kids').value = b.guests_kids ?? '';
+  document.getElementById('edit-guests-adults').value = b.guests_adults ?? '';
+  const pkgSel = document.getElementById('edit-package');
+  if (b.package_label && !editPackageOptions.includes(b.package_label)) {
+    const opt = document.createElement('option');
+    opt.value = b.package_label;
+    opt.textContent = b.package_label;
+    pkgSel.insertBefore(opt, pkgSel.firstChild);
+  }
+  pkgSel.value = b.package_label || '';
+  document.getElementById('edit-addons').value = b.addons_label || '';
+  document.getElementById('edit-notes').value = b.notes || '';
+
+  document.getElementById('edit-overlay').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('edit-overlay').classList.remove('open');
+  editingId = null;
+}
+
+async function saveEditModal() {
+  if (!editingId) return;
+  const errEl = document.getElementById('edit-error');
+  const conflictEl = document.getElementById('edit-conflict');
+  errEl.textContent = '';
+  conflictEl.classList.remove('show');
+
+  const saveBtn = document.getElementById('edit-save-btn');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving…';
+
+  const val = (id) => document.getElementById(id).value.trim();
+  const guestsKids = val('edit-guests-kids');
+  const guestsAdults = val('edit-guests-adults');
+
+  const { error } = await sb.rpc('admin_update_booking', {
+    p_id: editingId,
+    p_booking_date: val('edit-date') || null,
+    p_time_slot: val('edit-time') || null,
+    p_status: val('edit-status'),
+    p_full_name: val('edit-name'),
+    p_email: val('edit-email'),
+    p_phone: val('edit-phone'),
+    p_event_type: val('edit-type') || null,
+    p_theme: val('edit-theme') || null,
+    p_birthday_age: val('edit-age') || null,
+    p_guests_kids: guestsKids ? parseInt(guestsKids, 10) : null,
+    p_guests_adults: guestsAdults ? parseInt(guestsAdults, 10) : null,
+    p_package_label: val('edit-package') || null,
+    p_addons_label: val('edit-addons') || null,
+    p_notes: val('edit-notes') || null,
+  });
+
+  saveBtn.disabled = false;
+  saveBtn.textContent = 'Save Changes';
+
+  if (error) {
+    if (/date_conflict/i.test(error.message || '')) {
+      conflictEl.classList.add('show');
+    } else {
+      errEl.textContent = 'Could not save: ' + error.message;
+    }
+    return;
+  }
+
+  closeEditModal();
+  await loadBookings();
+}
+
 function initEvents() {
   document.getElementById('login-btn').addEventListener('click', handleLogin);
   document.getElementById('login-password').addEventListener('keydown', (e) => {
@@ -244,6 +375,12 @@ function initEvents() {
       activeFilter = btn.dataset.filter;
       renderTable();
     });
+  });
+
+  document.getElementById('edit-cancel-btn').addEventListener('click', closeEditModal);
+  document.getElementById('edit-save-btn').addEventListener('click', saveEditModal);
+  document.getElementById('edit-overlay').addEventListener('click', (e) => {
+    if (e.target.id === 'edit-overlay') closeEditModal();
   });
 }
 
