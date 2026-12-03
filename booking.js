@@ -527,18 +527,25 @@ function pickTime(label, disabled) {
   render();
 }
 
+// Calendar grid runs Monday→Sunday, so dow (JS's 0=Sun..6=Sat) is remapped
+// to a Monday-first column index (0=Mon..6=Sun) wherever the grid is laid out.
+function mondayFirstIndex(dow) {
+  return (dow + 6) % 7;
+}
+
 function renderCalendarWeekdayHeader() {
   const headerEl = document.getElementById('cal-weekday-header');
   if (headerEl.childElementCount) return; // static — only needs building once
-  weekdayNames.forEach((name, dow) => {
+  for (let col = 0; col < 7; col++) {
+    const dow = (col + 1) % 7; // col 0 -> Mon(1), ... col 6 -> Sun(0)
     const isWeekend = dow === 0 || dow === 6;
     const span = document.createElement('span');
-    span.textContent = name[0];
-    span.title = name;
+    span.textContent = weekdayNames[dow][0];
+    span.title = weekdayNames[dow];
     span.setAttribute('aria-hidden', 'true');
     span.style.cssText = `text-align:center;font-size:11px;font-weight:800;color:${isWeekend ? 'var(--sage-dark)' : 'var(--ink-soft)'};opacity:${isWeekend ? '1' : '.55'};`;
     headerEl.appendChild(span);
-  });
+  }
 }
 
 function renderCalendar() {
@@ -547,7 +554,7 @@ function renderCalendar() {
   const el = document.getElementById('cal-cells');
   el.innerHTML = '';
   const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
-  const firstDow = new Date(state.viewYear, state.viewMonth, 1).getDay();
+  const firstDow = mondayFirstIndex(new Date(state.viewYear, state.viewMonth, 1).getDay());
   const todayD = new Date();
   todayD.setHours(0, 0, 0, 0);
 
