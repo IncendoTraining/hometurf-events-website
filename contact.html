@@ -45,14 +45,20 @@
   .btn-cream{background:var(--cream);color:var(--ink);}
   .navlink{font-weight:600;font-size:14.5px;color:var(--ink);opacity:.8;}
   .navlink:hover{opacity:1;}
-  .card{background:#fff;border-radius:22px;border:1px solid var(--line);}
+  .card{background:#fff;border-radius:22px;border:1px solid var(--line);min-width:0;}
   .section-pad{padding:70px 32px;max-width:1240px;margin:0 auto;width:100%;box-sizing:border-box;}
+
+  @media (max-width:600px){
+    .section-pad{padding:40px 20px;}
+    .section-pad .card{padding:28px 22px !important;}
+  }
 
   .contact-item{display:flex;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);}
   .contact-item:last-child{border-bottom:none;}
   .contact-icon{flex:none;width:44px;height:44px;border-radius:12px;background:var(--cream2);display:flex;align-items:center;justify-content:center;}
+  .contact-item > div:last-child{min-width:0;}
   .contact-label{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin:0 0 4px;}
-  .contact-value{font-size:16px;font-weight:700;margin:0;}
+  .contact-value{font-size:16px;font-weight:700;margin:0;word-break:break-word;}
   .contact-value a:hover{color:var(--sage-dark);}
 
   /* Mobile nav: collapse the links behind a single hamburger toggle below
@@ -101,7 +107,7 @@
 
   <section class="section-pad" style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;">
 
-    <div class="card" style="flex:1 1 360px;padding:40px;">
+    <div class="card" style="flex:1 1 320px;padding:40px;">
       <h2 style="margin:0 0 6px;font-size:22px;">Get in touch</h2>
       <p style="margin:0 0 10px;color:var(--ink-soft);font-size:14.5px;">Call or email us — if you'd like to see the venue in person, book a viewing appointment below.</p>
 
