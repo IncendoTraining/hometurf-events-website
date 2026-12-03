@@ -242,8 +242,8 @@ const addonGroups = [
     { id: 'momosa_bar', label: '"Momosa" Bar Setup', note: 'Quote on request' },
   ]},
   { group: 'Party Add On', items: [
-    { id: 'photography', label: 'Photography (2hrs, HomeTurf Media)', note: 'R3,000' },
-    { id: 'video', label: 'Video — 2min highlight (2hrs, HomeTurf Media)', note: 'R3,000' },
+    { id: 'photography', label: 'Photography (2hrs, HomeTurf Media)', note: 'R3,500' },
+    { id: 'video', label: 'Video — 2min highlight (2hrs, HomeTurf Media)', note: 'R3,500' },
     { id: 'child_minder', label: 'Child Minder', note: 'R500' },
   ]},
 ];
