@@ -110,6 +110,13 @@
      for any input/select/textarea with a computed font-size under 16px. */
   .field input, .field select, .field textarea{width:100%;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;background:var(--cream);color:var(--ink);}
   .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--sage);border-color:var(--sage);}
+  /* Native date inputs render their calendar-icon area with their own
+     internal padding in WebKit/iOS, which makes the visible box end short
+     of where every other field's box ends even though the element itself
+     is full width. Forcing a plain appearance and matching internal
+     spacing keeps it lined up with the rest of the form. */
+  .field input[type="date"]{-webkit-appearance:none;appearance:none;min-height:1.2em;}
+  .field input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   .pkg-btn{text-align:left;cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;}
   .pkg-btn.selected{border-color:var(--sage);background:#f3f6f0;box-shadow:0 0 0 2px var(--sage) inset;}
   .section-pad{padding:90px 32px;max-width:1240px;margin:0 auto;width:100%;box-sizing:border-box;}
@@ -243,8 +250,8 @@
             <input id="od-date" type="date">
           </div>
           <div class="field">
-            <label for="od-tier">Tier / Backdrop Size</label>
-            <select id="od-tier">
+            <label for="od-tier">Tier / Backdrop Size *</label>
+            <select id="od-tier" required>
               <option value="">Select a tier...</option>
               <option>Bud — R2,500</option>
               <option>Bloom — R3,500</option>

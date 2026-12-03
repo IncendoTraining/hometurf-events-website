@@ -945,8 +945,8 @@ function initEvents() {
     const errEl = document.getElementById('offsite-submit-error');
     const btn = document.getElementById('offsite-submit');
 
-    if (!name || !email || !phone || !location) {
-      errEl.textContent = 'Please fill in your name, email, phone, and location before sending.';
+    if (!name || !email || !phone || !location || !tier) {
+      errEl.textContent = 'Please fill in your name, email, phone, location, and tier before sending.';
       return;
     }
 
