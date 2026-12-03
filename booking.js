@@ -13,6 +13,14 @@ const galleryPhotos = [
   { src: './assets/gallery/gallery-02.jpg', alt: 'Race-car themed party table setup with bubble tent and balloon garland', categories: ['Birthday', 'Decor'] },
   { src: './assets/gallery/gallery-03.jpg', alt: 'Race-car themed drinks station with checkered flag bunting', categories: ['Birthday', 'Decor'] },
   { src: './assets/gallery/gallery-04.jpg', alt: 'First birthday race-car themed dessert table and balloon backdrop', categories: ['Birthday', 'Decor'] },
+  { src: './assets/gallery/gallery-05.jpg', alt: 'Winding garden pathway through lush greenery at the venue', categories: ['Venue'] },
+  { src: './assets/gallery/gallery-06.jpg', alt: 'Close-up of a floral first birthday cake topper', categories: ['Birthday', 'Decor'] },
+  { src: './assets/gallery/gallery-07.jpg', alt: 'Wildflower themed first birthday balloon backdrop and dessert display', categories: ['Birthday', 'Decor'] },
+  { src: './assets/gallery/gallery-08.jpg', alt: 'Garden pathway leading to a fountain at the venue', categories: ['Venue'] },
+  { src: './assets/gallery/gallery-09.jpg', alt: 'Bubble tent and play area view from the garden seating', categories: ['Venue'] },
+  { src: './assets/gallery/gallery-10.jpg', alt: 'Outdoor lounge seating area with umbrella at the venue', categories: ['Venue'] },
+  { src: './assets/gallery/gallery-11.jpg', alt: 'Wide view of bubble tent, play equipment and balloon backdrop at a first birthday', categories: ['Birthday', 'Venue'] },
+  { src: './assets/gallery/gallery-12.jpg', alt: 'Personalised floral party favor box', categories: ['Birthday', 'Decor'] },
 ];
 let activeGalleryFilter = 'All';
 
