@@ -704,6 +704,8 @@ function missingRequiredFields() {
   if (!val('bk-email')) missing.push('Email');
   if (!val('bk-phone')) missing.push('Phone Number');
   if (!val('bk-type')) missing.push('Event Type');
+  if (!val('bk-theme')) missing.push('Theme');
+  if (!val('bk-age')) missing.push('Birthday Age');
   if (state.selectedDay == null || !state.selectedTime) missing.push('a date & time');
   return missing;
 }
@@ -887,7 +889,7 @@ function initEvents() {
   // Re-check whether the terms box / submit button should unlock every time
   // a required detail field changes, so the gating stays live as the visitor
   // fills in the form (not just when they tick terms or pick a date/time).
-  ['bk-name', 'bk-email', 'bk-phone', 'bk-type'].forEach((id) => {
+  ['bk-name', 'bk-email', 'bk-phone', 'bk-type', 'bk-theme', 'bk-age'].forEach((id) => {
     const el = document.getElementById(id);
     el.addEventListener('input', renderSubmitState);
     el.addEventListener('change', renderSubmitState);
@@ -906,6 +908,8 @@ function initEvents() {
     const email = val('bk-email');
     const phone = val('bk-phone');
     const type = val('bk-type');
+    const theme = val('bk-theme');
+    const birthdayAge = val('bk-age');
     const guestsKids = val('bk-guests-kids');
     const guestsAdults = val('bk-guests-adults');
     const date = val('bk-date');
@@ -934,6 +938,8 @@ function initEvents() {
         email: email,
         phone: phone,
         event_type: type || null,
+        theme: theme || null,
+        birthday_age: birthdayAge || null,
         guests_kids: guestsKids ? parseInt(guestsKids, 10) : null,
         guests_adults: guestsAdults ? parseInt(guestsAdults, 10) : null,
         package_label: pkg || null,
@@ -946,7 +952,7 @@ function initEvents() {
       // booking itself — the row is already saved above regardless of
       // whether the email send succeeds.
       sendBookingConfirmationEmails({
-        name, email, phone, type, guestsKids, guestsAdults, date, time, pkg, addons, notes,
+        name, email, phone, type, theme, birthdayAge, guestsKids, guestsAdults, date, time, pkg, addons, notes,
       });
 
       state.submitting = false;

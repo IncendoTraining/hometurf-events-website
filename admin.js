@@ -167,7 +167,7 @@ function renderTable() {
     tr.innerHTML = `
       <td><strong>${escapeHtml(fmtDate(b.booking_date))}</strong><br><span style="color:var(--ink-soft);">${escapeHtml(b.time_slot)}</span></td>
       <td><strong>${escapeHtml(b.full_name)}</strong><br><span style="color:var(--ink-soft);">${escapeHtml(b.email)}</span><br><span style="color:var(--ink-soft);">${escapeHtml(b.phone)}</span></td>
-      <td>${escapeHtml(b.event_type || '-')}<br><span style="color:var(--ink-soft);">${b.guests_kids || 0} kids / ${b.guests_adults || 0} adults</span></td>
+      <td>${escapeHtml(b.event_type || '-')}${b.theme || b.birthday_age ? `<br><span style="color:var(--ink-soft);">${[b.theme ? 'Theme: ' + escapeHtml(b.theme) : '', b.birthday_age ? 'Age: ' + escapeHtml(b.birthday_age) : ''].filter(Boolean).join(' · ')}</span>` : ''}<br><span style="color:var(--ink-soft);">${b.guests_kids || 0} kids / ${b.guests_adults || 0} adults</span></td>
       <td>${escapeHtml(b.guests_kids ?? '-')} / ${escapeHtml(b.guests_adults ?? '-')}</td>
       <td>${escapeHtml(b.package_label || '-')}${b.addons_label ? '<br><span style="color:var(--ink-soft);font-size:12.5px;">' + escapeHtml(b.addons_label) + '</span>' : ''}</td>
       <td style="max-width:220px;white-space:pre-wrap;">${escapeHtml(b.notes || '-')}</td>
@@ -197,6 +197,11 @@ function renderTable() {
         <span><strong>${escapeHtml(b.event_type || '-')}</strong></span>
         <span>${b.guests_kids || 0} kids / ${b.guests_adults || 0} adults</span>
       </div>
+      ${b.theme || b.birthday_age ? `
+      <div class="bc-meta-row">
+        ${b.theme ? `<span>Theme: ${escapeHtml(b.theme)}</span>` : '<span></span>'}
+        ${b.birthday_age ? `<span>Age: ${escapeHtml(b.birthday_age)}</span>` : ''}
+      </div>` : ''}
 
       <div>
         <span class="bc-section-label">Package &amp; Add-Ons</span>
