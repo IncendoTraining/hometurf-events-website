@@ -527,17 +527,51 @@ function pickTime(label, disabled) {
   render();
 }
 
+function renderCalendarWeekdayHeader() {
+  const headerEl = document.getElementById('cal-weekday-header');
+  if (headerEl.childElementCount) return; // static — only needs building once
+  weekdayNames.forEach((name, dow) => {
+    const isWeekend = dow === 0 || dow === 6;
+    const span = document.createElement('span');
+    span.textContent = name[0];
+    span.title = name;
+    span.setAttribute('aria-hidden', 'true');
+    span.style.cssText = `text-align:center;font-size:11px;font-weight:800;color:${isWeekend ? 'var(--sage-dark)' : 'var(--ink-soft)'};opacity:${isWeekend ? '1' : '.55'};`;
+    headerEl.appendChild(span);
+  });
+}
+
 function renderCalendar() {
+  renderCalendarWeekdayHeader();
   document.getElementById('cal-month-label').textContent = `${monthNames[state.viewMonth]} ${state.viewYear}`;
   const el = document.getElementById('cal-cells');
   el.innerHTML = '';
   const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+  const firstDow = new Date(state.viewYear, state.viewMonth, 1).getDay();
   const todayD = new Date();
   todayD.setHours(0, 0, 0, 0);
+
+  // Leading blanks so day 1 lines up under its correct weekday column.
+  for (let i = 0; i < firstDow; i++) {
+    const blank = document.createElement('span');
+    el.appendChild(blank);
+  }
+
   for (let d = 1; d <= daysInMonth; d++) {
     const dateObj = new Date(state.viewYear, state.viewMonth, d);
     const dow = dateObj.getDay();
-    if (dow !== 0 && dow !== 6) continue;
+    const isWeekend = dow === 0 || dow === 6;
+
+    if (!isWeekend) {
+      // Shown so the full month is visible, but not a pickable option —
+      // we only run weekend parties.
+      const span = document.createElement('span');
+      span.textContent = String(d);
+      span.style.cssText = 'padding:8px 2px;text-align:center;font-size:12.5px;color:var(--ink-soft);opacity:.35;';
+      el.appendChild(span);
+      continue;
+    }
+
     const dateIso = isoDate(state.viewYear, state.viewMonth, d);
     const isPast = dateObj < todayD;
     const isBooked = isDayFullyBooked(dateIso);
@@ -551,8 +585,9 @@ function renderCalendar() {
     btn.type = 'button';
     btn.disabled = !bookable;
     btn.setAttribute('aria-pressed', String(isSelected));
-    btn.style.cssText = `padding:10px 4px;border-radius:10px;font-size:13.5px;font-weight:700;background:${bg};border:${border};color:${color};cursor:${cursor};opacity:${opacity};line-height:1.3;`;
-    btn.textContent = `${weekdayNames[dow]} ${d}`;
+    btn.setAttribute('aria-label', `${weekdayNames[dow]} ${monthNames[state.viewMonth]} ${d}`);
+    btn.style.cssText = `padding:8px 2px;border-radius:9px;font-size:13px;font-weight:700;background:${bg};border:${border};color:${color};cursor:${cursor};opacity:${opacity};line-height:1.3;`;
+    btn.textContent = String(d);
     btn.addEventListener('click', () => pickDay(d, isPast, isBooked));
     el.appendChild(btn);
   }

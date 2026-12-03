@@ -393,8 +393,8 @@
         <input id="bk-time" type="hidden" value="">
         <div style="display:flex;flex-wrap:wrap;gap:24px;">
 
-          <!-- Calendar: weekend dates only -->
-          <div style="flex:1 1 240px;min-width:220px;max-width:280px;">
+          <!-- Calendar: full month shown, only Saturdays & Sundays pickable -->
+          <div style="flex:1 1 320px;min-width:280px;max-width:380px;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
               <button type="button" id="cal-prev" aria-label="Previous month" style="background:none;border:none;cursor:pointer;color:var(--ink);padding:4px;display:flex;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -404,7 +404,8 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
               </button>
             </div>
-            <div id="cal-cells" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;"></div>
+            <div id="cal-weekday-header" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;"></div>
+            <div id="cal-cells" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;"></div>
             <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--ink-soft);">
               <span style="display:flex;align-items:center;gap:5px;"><span style="width:11px;height:11px;border-radius:4px;background:var(--sage);display:inline-block;"></span>Selected</span>
               <span style="display:flex;align-items:center;gap:5px;"><span style="width:11px;height:11px;border-radius:4px;background:#fff;border:1.5px solid var(--line);display:inline-block;"></span>Available</span>
