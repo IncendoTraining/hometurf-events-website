@@ -10,6 +10,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let allBookings = [];
 let activeFilter = 'all';
+let activeSort = 'booking_date_asc';
 let editingId = null;
 
 // Package names offered in the edit dropdown. Kept as a flat list of names
@@ -240,6 +241,23 @@ async function generateInvoice(b, btn) {
   }
 }
 
+// Returns a comparator for Array#sort matching the chosen sort option.
+// "booking_date" = the event's own date (when the party happens);
+// "created" = when the booking request itself was submitted.
+function sortComparator(sort) {
+  switch (sort) {
+    case 'booking_date_desc':
+      return (a, b) => (b.booking_date || '').localeCompare(a.booking_date || '') || (b.time_slot || '').localeCompare(a.time_slot || '');
+    case 'created_desc':
+      return (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    case 'created_asc':
+      return (a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0);
+    case 'booking_date_asc':
+    default:
+      return (a, b) => (a.booking_date || '').localeCompare(b.booking_date || '') || (a.time_slot || '').localeCompare(b.time_slot || '');
+  }
+}
+
 function renderTable() {
   const tbody = document.getElementById('bookings-tbody');
   const table = document.getElementById('bookings-table');
@@ -248,7 +266,7 @@ function renderTable() {
   tbody.innerHTML = '';
   cardsWrap.innerHTML = '';
 
-  const rows = activeFilter === 'all' ? allBookings : allBookings.filter((b) => b.status === activeFilter);
+  const rows = (activeFilter === 'all' ? allBookings.slice() : allBookings.filter((b) => b.status === activeFilter)).sort(sortComparator(activeSort));
 
   if (!rows.length) {
     table.classList.remove('has-rows');
@@ -454,6 +472,10 @@ function initEvents() {
       activeFilter = btn.dataset.filter;
       renderTable();
     });
+  });
+  document.getElementById('sort-select').addEventListener('change', (e) => {
+    activeSort = e.target.value;
+    renderTable();
   });
 
   document.getElementById('edit-cancel-btn').addEventListener('click', closeEditModal);

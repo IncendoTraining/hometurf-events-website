@@ -116,11 +116,22 @@
     </div>
   </div>
 
-  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
-    <button class="pill-btn filter-btn active" data-filter="all" type="button">All</button>
-    <button class="pill-btn filter-btn" data-filter="pending" type="button">Pending</button>
-    <button class="pill-btn filter-btn" data-filter="confirmed" type="button">Confirmed</button>
-    <button class="pill-btn filter-btn" data-filter="cancelled" type="button">Cancelled</button>
+  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="pill-btn filter-btn active" data-filter="all" type="button">All</button>
+      <button class="pill-btn filter-btn" data-filter="pending" type="button">Pending</button>
+      <button class="pill-btn filter-btn" data-filter="confirmed" type="button">Confirmed</button>
+      <button class="pill-btn filter-btn" data-filter="cancelled" type="button">Cancelled</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-soft);">
+      Sort by
+      <select id="sort-select" class="pill-btn" style="font:inherit;padding:8px 12px;cursor:pointer;">
+        <option value="booking_date_asc">Event date (soonest first)</option>
+        <option value="booking_date_desc">Event date (latest first)</option>
+        <option value="created_desc">Most recently booked</option>
+        <option value="created_asc">Oldest booking first</option>
+      </select>
+    </label>
   </div>
 
   <div id="admin-error" style="color:#9c3b3b;font-size:13px;margin-bottom:12px;"></div>
