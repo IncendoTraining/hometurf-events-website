@@ -7,28 +7,24 @@
 <title>Invoice — HomeTurf Events</title>
 <style>
   * { box-sizing: border-box; }
-  html, body { margin:0; padding:0; height:100%; background:#5c615511; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+  html, body { margin:0; padding:0; background:#5c615511; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
   #status { padding:40px; color:#5c6155; text-align:center; }
   #status.error { color:#b5793b; }
-  #invoice-frame { display:none; width:100%; height:100vh; border:0; }
 </style>
 </head>
 <body>
 <div id="status">Loading invoice…</div>
-<iframe id="invoice-frame" title="Invoice"></iframe>
 <script>
 (function () {
   var SUPABASE_URL = 'https://ykgsgdluushttqtmvvji.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_VrJWlNWU-ZIGcdwVLtNCxQ_allWKR1a';
 
   var statusEl = document.getElementById('status');
-  var frame = document.getElementById('invoice-frame');
 
   function showError(message) {
     statusEl.textContent = message;
     statusEl.className = 'error';
     statusEl.style.display = 'block';
-    frame.style.display = 'none';
   }
 
   var params = new URLSearchParams(window.location.search);
@@ -40,12 +36,10 @@
   }
 
   // Supabase's REST API returns JSON (not a raw HTML GET response), so this
-  // is a normal data fetch — the invoice_html is then rendered client-side
-  // into an iframe, keeping its own styles/script (live Qty/price
-  // recalculation) fully intact and isolated from this page. Calls the
-  // get_invoice_html RPC (not a direct table select) so an anonymous
-  // visitor can only ever read the invoice_html column for the one booking
-  // id in the link — never the rest of the booking row.
+  // is a normal data fetch. Calls the get_invoice_html RPC (not a direct
+  // table select) so an anonymous visitor can only ever read the
+  // invoice_html column for the one booking id in the link — never the
+  // rest of the booking row.
   var url = SUPABASE_URL + '/rest/v1/rpc/get_invoice_html';
 
   fetch(url, {
@@ -66,9 +60,17 @@
         showError("This invoice hasn't been generated yet, or the link is incorrect.");
         return;
       }
-      frame.srcdoc = invoiceHtml;
-      frame.style.display = 'block';
-      statusEl.style.display = 'none';
+      // Replace this whole page's document with the invoice HTML, rather
+      // than putting it inside an iframe. An iframe has a fixed height and
+      // its own separate scroll/print context, which cut off the bottom of
+      // the invoice both on screen (had to scroll inside a small box) and
+      // when printing/saving as PDF (only the iframe's visible viewport
+      // was captured). Writing it directly as the top-level document gives
+      // it normal full-page scrolling and correct print pagination, same
+      // as opening the invoice file directly ever did.
+      document.open();
+      document.write(invoiceHtml);
+      document.close();
     })
     .catch(function (err) {
       showError('Could not load this invoice: ' + err.message);
