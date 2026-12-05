@@ -1,0 +1,12 @@
+{
+  "name": "HomeTurf Admin",
+  "short_name": "HT Admin",
+  "start_url": "/admin.html",
+  "icons": [
+    { "src": "/assets/admin-favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/admin-favicon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#2b2e27",
+  "background_color": "#faf8f3",
+  "display": "standalone"
+}
