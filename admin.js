@@ -179,7 +179,65 @@ function buildActionButtons(b) {
     pendingBtn.addEventListener('click', () => setStatus(b.id, 'pending'));
     wrap.appendChild(pendingBtn);
   }
+  const invoiceBtn = document.createElement('button');
+  invoiceBtn.className = 'pill-btn';
+  invoiceBtn.type = 'button';
+  invoiceBtn.textContent = b.invoice_number ? `Re-send Invoice (${b.invoice_number})` : 'Generate Invoice';
+  invoiceBtn.addEventListener('click', () => generateInvoice(b, invoiceBtn));
+  wrap.appendChild(invoiceBtn);
   return wrap;
+}
+
+// Builds a draft invoice for this booking (via the generate-invoice edge
+// function) and emails it to the venue owner only. On success, records an
+// invoice number against the booking (admin_mark_invoice_generated) so the
+// button can show "Re-send Invoice (INV-000X)" afterwards. Can be called
+// again for the same booking — each call issues a fresh invoice number,
+// since figures (chairs, tables, etc.) may have changed since the last one.
+async function generateInvoice(b, btn) {
+  const errEl = document.getElementById('admin-error');
+  errEl.textContent = '';
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+
+  try {
+    const { data: marked, error: markErr } = await sb.rpc('admin_mark_invoice_generated', { p_id: b.id });
+    if (markErr) throw new Error(markErr.message);
+
+    const resp = await fetch(`${SUPABASE_URL}/functions/v1/generate-invoice`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SUPABASE_KEY}`, 'apikey': SUPABASE_KEY },
+      body: JSON.stringify({
+        bookingId: b.id,
+        invoiceNumber: marked.invoice_number,
+        name: b.full_name,
+        email: b.email,
+        phone: b.phone,
+        date: b.booking_date,
+        time: b.time_slot,
+        type: b.event_type,
+        theme: b.theme,
+        birthdayAge: b.birthday_age,
+        guestsKids: b.guests_kids,
+        guestsAdults: b.guests_adults,
+        packageLabel: b.package_label,
+        addonsLabel: b.addons_label,
+        notes: b.notes,
+      }),
+    });
+    const result = await resp.json().catch(() => ({}));
+    if (!resp.ok || result.ok === false) {
+      throw new Error(result.error || `Request failed (${resp.status})`);
+    }
+    btn.textContent = `Re-send Invoice (${marked.invoice_number})`;
+    await loadBookings();
+  } catch (err) {
+    errEl.textContent = 'Could not generate invoice: ' + err.message;
+    btn.textContent = originalText;
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function renderTable() {
