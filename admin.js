@@ -545,7 +545,7 @@ async function loadActivityBookings() {
       <td>${fmtDate(b.slot_date)}<br><span style="color:var(--ink-soft);font-size:12.5px;">${fmtTime(b.start_time)}–${fmtTime(b.end_time)}</span></td>
       <td>${escapeHtml(b.activity_name)}</td>
       <td>${escapeHtml(b.parent_name)}<br><span style="color:var(--ink-soft);font-size:12.5px;">${escapeHtml(b.email)} · ${escapeHtml(b.phone)}</span></td>
-      <td>${b.kids_count} / ${b.adults_count}</td>
+      <td>${b.kids_count}</td>
       <td>${fmtRands(b.amount_cents)}</td>
       <td><span class="status-pill" style="background:${sc.bg};color:${sc.color};">${escapeHtml(b.status)}</span></td>
       <td>${b.waiver_accepted ? '✓' : '—'}</td>

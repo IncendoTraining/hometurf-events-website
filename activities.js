@@ -121,14 +121,7 @@ function updatePriceSummary() {
   if (!slot) return;
   const kids = Math.max(1, parseInt(document.getElementById('kids-count').value, 10) || 0);
   const maxAdults = slot.max_adults_per_child * kids;
-  const adultsInput = document.getElementById('adults-count');
-  adultsInput.max = String(maxAdults);
-  let adults = parseInt(adultsInput.value, 10) || 0;
-  if (adults > maxAdults) {
-    adults = maxAdults;
-    adultsInput.value = String(adults);
-  }
-  document.getElementById('max-adults-note').textContent = `Up to ${slot.max_adults_per_child} adults per child — max ${maxAdults} for ${kids} kid${kids === 1 ? '' : 's'}.`;
+  document.getElementById('max-adults-note').textContent = `Up to ${slot.max_adults_per_child} adults per child — max ${maxAdults} for ${kids} kid${kids === 1 ? '' : 's'}, at no extra charge.`;
   const total = slot.price_per_child_cents * kids;
   document.getElementById('price-summary').textContent = `${kids} child${kids === 1 ? '' : 'ren'} × ${fmtRands(slot.price_per_child_cents)} = ${fmtRands(total)}`;
 }
@@ -150,7 +143,6 @@ async function submitBooking(e) {
   const email = document.getElementById('parent-email').value.trim();
   const phone = document.getElementById('parent-phone').value.trim();
   const kidsCount = parseInt(document.getElementById('kids-count').value, 10) || 0;
-  const adultsCount = parseInt(document.getElementById('adults-count').value, 10) || 0;
   const notes = document.getElementById('parent-notes').value.trim();
   const waiverAccepted = document.getElementById('waiver-checkbox').checked;
 
@@ -185,7 +177,6 @@ async function submitBooking(e) {
         email,
         phone,
         kidsCount,
-        adultsCount,
         notes,
         waiverAccepted,
       }),
@@ -206,7 +197,6 @@ async function submitBooking(e) {
 function initActivities() {
   loadAvailability();
   document.getElementById('kids-count').addEventListener('input', updatePriceSummary);
-  document.getElementById('adults-count').addEventListener('input', updatePriceSummary);
   document.getElementById('activities-booking-form').addEventListener('submit', submitBooking);
 }
 
