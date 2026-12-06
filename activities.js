@@ -1,15 +1,16 @@
 // HomeTurf Events — holiday activities booking page logic (plain JS).
-// Loads live slot availability from Supabase, lets a parent pick a slot,
-// fill in their details, accept the waiver, and pay via Yoco. The booking
-// itself is only ever confirmed by the yoco-webhook Edge Function once
-// Yoco confirms payment — this page just starts that process and hands
-// off to Yoco's hosted checkout page.
+// Loads live slot availability from Supabase, lets a parent pick one or
+// more slots (even across different activities/dates), set how many kids
+// for each, fill in their details, accept the waiver, and pay via Yoco in
+// a single combined checkout. The booking itself is only ever confirmed by
+// the yoco-webhook Edge Function once Yoco confirms payment — this page
+// just starts that process and hands off to Yoco's hosted checkout page.
 
 const SUPABASE_URL = 'https://ykgsgdluushttqtmvvji.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_VrJWlNWU-ZIGcdwVLtNCxQ_allWKR1a';
 
 let availability = []; // flat list of { activity_type_id, activity_name, price_per_child_cents, max_adults_per_child, recommended_age, slot_id, slot_date, start_time, end_time, max_kids, kids_held, kids_available }
-let selectedSlotId = null;
+let selections = new Map(); // slot_id -> kidsCount, insertion order preserved (used for display order)
 
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -75,13 +76,14 @@ function renderSlotList() {
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
           ${slots.map((s) => {
             const full = s.kids_available <= 0;
-            const selected = s.slot_id === selectedSlotId;
+            const selected = selections.has(s.slot_id);
             return `
             <button type="button" class="slot-btn" data-slot-id="${s.slot_id}" ${full ? 'disabled' : ''}
-              style="padding:14px 18px;border-radius:14px;border:1.5px solid ${selected ? 'var(--sage-dark)' : 'var(--line)'};background:${selected ? 'var(--sage)' : '#fff'};color:${selected ? '#fff' : 'var(--ink)'};cursor:${full ? 'not-allowed' : 'pointer'};opacity:${full ? '.5' : '1'};text-align:left;min-width:170px;font-family:inherit;">
-              <div style="font-weight:700;font-size:14.5px;">${escapeHtml(s.activity_name)}</div>
+              style="padding:14px 18px;border-radius:14px;border:1.5px solid ${selected ? 'var(--sage-dark)' : 'var(--line)'};background:${selected ? 'var(--sage)' : '#fff'};color:${selected ? '#fff' : 'var(--ink)'};cursor:${full ? 'not-allowed' : 'pointer'};opacity:${full ? '.5' : '1'};text-align:left;min-width:170px;font-family:inherit;position:relative;">
+              ${selected ? '<div style="position:absolute;top:10px;right:12px;font-size:15px;">✓</div>' : ''}
+              <div style="font-weight:700;font-size:14.5px;${selected ? 'padding-right:16px;' : ''}">${escapeHtml(s.activity_name)}</div>
               <div style="font-size:13px;opacity:.85;margin-top:2px;">${escapeHtml(fmtTime(s.start_time))} – ${escapeHtml(fmtTime(s.end_time))}</div>
-              <div style="font-size:12.5px;margin-top:6px;">${full ? 'Fully booked' : `${s.kids_available} spot${s.kids_available === 1 ? '' : 's'} left · ${fmtRands(s.price_per_child_cents)}/child`}</div>
+              <div style="font-size:12.5px;margin-top:6px;">${full ? 'Fully booked' : `${fmtRands(s.price_per_child_cents)}/child`}</div>
             </button>`;
           }).join('')}
         </div>
@@ -90,7 +92,12 @@ function renderSlotList() {
 
   listEl.querySelectorAll('.slot-btn:not([disabled])').forEach((btn) => {
     btn.addEventListener('click', () => {
-      selectedSlotId = btn.dataset.slotId;
+      const slotId = btn.dataset.slotId;
+      if (selections.has(slotId)) {
+        selections.delete(slotId);
+      } else {
+        selections.set(slotId, 1);
+      }
       renderSlotList();
       renderForm();
     });
@@ -99,31 +106,70 @@ function renderSlotList() {
 
 function renderForm() {
   const formWrap = document.getElementById('activities-form-wrap');
-  if (!selectedSlotId) {
-    formWrap.style.display = 'none';
-    return;
-  }
-  const slot = availability.find((s) => s.slot_id === selectedSlotId);
-  if (!slot) {
+  if (selections.size === 0) {
     formWrap.style.display = 'none';
     return;
   }
   formWrap.style.display = '';
-  document.getElementById('selected-slot-summary').innerHTML =
-    `<strong>${escapeHtml(slot.activity_name)}</strong> — ${escapeHtml(fmtDate(slot.slot_date))}, ${escapeHtml(fmtTime(slot.start_time))}–${escapeHtml(fmtTime(slot.end_time))}` +
-    (slot.recommended_age ? ` · Recommended age ${escapeHtml(slot.recommended_age)}` : '');
-  document.getElementById('max-adults-note').textContent = `Up to ${slot.max_adults_per_child} adults per child, at no extra charge.`;
+
+  const summaryEl = document.getElementById('selected-slot-summary');
+  summaryEl.innerHTML = Array.from(selections.keys()).map((slotId) => {
+    const slot = availability.find((s) => s.slot_id === slotId);
+    if (!slot) return '';
+    const kids = selections.get(slotId);
+    const maxAdults = slot.max_adults_per_child * kids;
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);">
+        <div style="min-width:0;">
+          <div style="font-weight:700;font-size:14.5px;">${escapeHtml(slot.activity_name)}</div>
+          <div style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;">${escapeHtml(fmtDate(slot.slot_date))}, ${escapeHtml(fmtTime(slot.start_time))}–${escapeHtml(fmtTime(slot.end_time))}${slot.recommended_age ? ` · Age ${escapeHtml(slot.recommended_age)}` : ''}</div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">Up to ${slot.max_adults_per_child} adults per child — max ${maxAdults} for ${kids} kid${kids === 1 ? '' : 's'}, at no extra charge.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex:none;">
+          <label style="font-size:12.5px;color:var(--ink-soft);" for="kids-${slotId}">Kids</label>
+          <input id="kids-${slotId}" type="number" min="1" max="50" value="${kids}" data-slot-id="${slotId}" class="kids-input"
+            style="width:62px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px;font-family:inherit;background:var(--cream);color:var(--ink);">
+          <button type="button" class="remove-slot-btn" data-slot-id="${slotId}" title="Remove"
+            style="background:none;border:none;color:var(--ink-soft);font-size:18px;line-height:1;cursor:pointer;padding:4px;">×</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  summaryEl.querySelectorAll('.kids-input').forEach((input) => {
+    input.addEventListener('input', () => {
+      const slotId = input.dataset.slotId;
+      const kids = Math.max(1, Math.min(50, parseInt(input.value, 10) || 1));
+      selections.set(slotId, kids);
+      updatePriceSummary();
+    });
+  });
+  summaryEl.querySelectorAll('.remove-slot-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selections.delete(btn.dataset.slotId);
+      renderSlotList();
+      renderForm();
+    });
+  });
+
   updatePriceSummary();
 }
 
 function updatePriceSummary() {
-  const slot = availability.find((s) => s.slot_id === selectedSlotId);
-  if (!slot) return;
-  const kids = Math.max(1, parseInt(document.getElementById('kids-count').value, 10) || 0);
-  const maxAdults = slot.max_adults_per_child * kids;
-  document.getElementById('max-adults-note').textContent = `Up to ${slot.max_adults_per_child} adults per child — max ${maxAdults} for ${kids} kid${kids === 1 ? '' : 's'}, at no extra charge.`;
-  const total = slot.price_per_child_cents * kids;
-  document.getElementById('price-summary').textContent = `${kids} child${kids === 1 ? '' : 'ren'} × ${fmtRands(slot.price_per_child_cents)} = ${fmtRands(total)}`;
+  const priceEl = document.getElementById('price-summary');
+  if (selections.size === 0) {
+    priceEl.textContent = '';
+    return;
+  }
+  const lines = [];
+  let total = 0;
+  selections.forEach((kids, slotId) => {
+    const slot = availability.find((s) => s.slot_id === slotId);
+    if (!slot) return;
+    const lineTotal = slot.price_per_child_cents * kids;
+    total += lineTotal;
+    lines.push(`${escapeHtml(slot.activity_name)}: ${kids} × ${fmtRands(slot.price_per_child_cents)} = ${fmtRands(lineTotal)}`);
+  });
+  priceEl.innerHTML = lines.join('<br>') + (lines.length > 1 ? `<br><span style="margin-top:4px;display:inline-block;">Total: ${fmtRands(total)}</span>` : '');
 }
 
 async function submitBooking(e) {
@@ -132,9 +178,8 @@ async function submitBooking(e) {
   errEl.textContent = '';
   errEl.style.display = 'none';
 
-  const slot = availability.find((s) => s.slot_id === selectedSlotId);
-  if (!slot) {
-    errEl.textContent = 'Please select a slot first.';
+  if (selections.size === 0) {
+    errEl.textContent = 'Please select at least one activity.';
     errEl.style.display = 'block';
     return;
   }
@@ -142,7 +187,6 @@ async function submitBooking(e) {
   const parentName = document.getElementById('parent-name').value.trim();
   const email = document.getElementById('parent-email').value.trim();
   const phone = document.getElementById('parent-phone').value.trim();
-  const kidsCount = parseInt(document.getElementById('kids-count').value, 10) || 0;
   const notes = document.getElementById('parent-notes').value.trim();
   const waiverAccepted = document.getElementById('waiver-checkbox').checked;
 
@@ -151,16 +195,13 @@ async function submitBooking(e) {
     errEl.style.display = 'block';
     return;
   }
-  if (kidsCount < 1) {
-    errEl.textContent = 'Please enter at least 1 child.';
-    errEl.style.display = 'block';
-    return;
-  }
   if (!waiverAccepted) {
     errEl.textContent = 'Please accept the waiver and house rules to continue.';
     errEl.style.display = 'block';
     return;
   }
+
+  const items = Array.from(selections.entries()).map(([slotId, kidsCount]) => ({ slotId, kidsCount }));
 
   const btn = document.getElementById('pay-btn');
   const originalText = btn.textContent;
@@ -172,11 +213,10 @@ async function submitBooking(e) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
       body: JSON.stringify({
-        slotId: selectedSlotId,
+        items,
         parentName,
         email,
         phone,
-        kidsCount,
         notes,
         waiverAccepted,
       }),
@@ -196,7 +236,6 @@ async function submitBooking(e) {
 
 function initActivities() {
   loadAvailability();
-  document.getElementById('kids-count').addEventListener('input', updatePriceSummary);
   document.getElementById('activities-booking-form').addEventListener('submit', submitBooking);
 }
 

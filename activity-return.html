@@ -17,11 +17,11 @@
   *{box-sizing:border-box;}
   body{margin:0;background:var(--cream);font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
   .card{background:#fff;border-radius:22px;border:1px solid var(--line);max-width:460px;width:100%;padding:40px 36px;text-align:center;}
-  .icon{font-size:40px;margin-bottom:14px;}
   h1{font-size:22px;margin:0 0 10px;font-weight:800;}
   p{font-size:14.5px;color:var(--ink-soft);line-height:1.7;margin:0 0 8px;}
   .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 26px;border-radius:999px;font-weight:700;font-size:14.5px;border:none;cursor:pointer;text-decoration:none;margin-top:18px;background:var(--ink);color:var(--cream);}
   .detail{background:var(--cream2);border-radius:14px;padding:16px 18px;margin-top:18px;text-align:left;font-size:13.5px;line-height:1.8;}
+  .detail + .detail{margin-top:10px;}
   .spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--sage-dark);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:14px;}
   @keyframes spin{to{transform:rotate(360deg);}}
 </style>
@@ -31,7 +31,7 @@
   <div class="spinner" id="spinner"></div>
   <h1 id="title">Checking your booking…</h1>
   <p id="message">Just a moment while we confirm your payment with Yoco.</p>
-  <div id="detail" class="detail" style="display:none;"></div>
+  <div id="detail-wrap"></div>
   <a href="holiday-activities.html" class="btn" id="back-btn" style="display:none;">Back to Holiday Activities</a>
 </div>
 
@@ -41,15 +41,23 @@
   var SUPABASE_KEY = 'sb_publishable_VrJWlNWU-ZIGcdwVLtNCxQ_allWKR1a';
 
   var params = new URLSearchParams(window.location.search);
+  // The edge function's redirect URLs use "group" (checkout_group_id),
+  // which covers every activity paid for in this one checkout. "booking"
+  // is kept as a fallback for any link generated just before this page was
+  // updated to the multi-activity flow.
+  var groupId = params.get('group');
   var bookingId = params.get('booking');
   var yocoStatus = params.get('status'); // 'success' | 'cancelled' | 'failed' — a hint only, never trusted alone
 
   var titleEl = document.getElementById('title');
   var messageEl = document.getElementById('message');
   var spinnerEl = document.getElementById('spinner');
-  var detailEl = document.getElementById('detail');
+  var detailWrapEl = document.getElementById('detail-wrap');
   var backBtn = document.getElementById('back-btn');
 
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
   function fmtDate(dateStr) {
     var parts = dateStr.split('-').map(function (x) { return parseInt(x, 10); });
     var dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
@@ -62,25 +70,30 @@
     return 'R' + (cents / 100).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  function showDone(status, booking) {
+  function renderDetails(bookings) {
+    detailWrapEl.innerHTML = bookings.map(function (b) {
+      return '<div class="detail"><strong>' + escapeHtml(b.activity_name) + '</strong><br>' +
+        escapeHtml(fmtDate(b.slot_date)) + ', ' + escapeHtml(fmtTime(b.start_time)) + '–' + escapeHtml(fmtTime(b.end_time)) + '<br>' +
+        b.kids_count + ' kid' + (b.kids_count === 1 ? '' : 's') + ' · ' + fmtRands(b.amount_cents) + ' paid</div>';
+    }).join('');
+  }
+
+  function showDone(status, bookings) {
     spinnerEl.style.display = 'none';
     backBtn.style.display = 'inline-flex';
+    var multi = Array.isArray(bookings) && bookings.length > 1;
     if (status === 'confirmed') {
-      titleEl.textContent = 'You’re booked in! 🎉';
-      messageEl.textContent = 'Your payment went through and your spot is confirmed. A confirmation email with your booking details and our house rules is on its way to you.';
-      if (booking) {
-        detailEl.style.display = 'block';
-        detailEl.innerHTML =
-          '<strong>' + booking.activity_name + '</strong><br>' +
-          fmtDate(booking.slot_date) + ', ' + fmtTime(booking.start_time) + '–' + fmtTime(booking.end_time) + '<br>' +
-          booking.kids_count + ' kid' + (booking.kids_count === 1 ? '' : 's') + ' · ' + fmtRands(booking.amount_cents) + ' paid';
-      }
+      titleEl.textContent = multi ? 'You’re booked in!' : 'You’re booked in!';
+      messageEl.textContent = multi
+        ? 'Your payment went through and all ' + bookings.length + ' of your bookings below are confirmed. A confirmation email with your booking details and our house rules is on its way to you.'
+        : 'Your payment went through and your spot is confirmed. A confirmation email with your booking details and our house rules is on its way to you.';
+      if (bookings && bookings.length) renderDetails(bookings);
     } else if (status === 'failed') {
       titleEl.textContent = 'Payment didn’t go through';
-      messageEl.textContent = 'Your payment was not successful, so this spot wasn’t booked. No charge was made. Please try again, or contact us if you keep running into trouble.';
+      messageEl.textContent = 'Your payment was not successful, so this booking wasn’t confirmed. No charge was made. Please try again, or contact us if you keep running into trouble.';
     } else if (status === 'pending') {
       titleEl.textContent = 'Still confirming…';
-      messageEl.textContent = 'We haven’t heard back from Yoco yet. If you completed payment, this page will update shortly — you can also refresh in a minute. If you closed the payment page without paying, this spot was not booked.';
+      messageEl.textContent = 'We haven’t heard back from Yoco yet. If you completed payment, this page will update shortly — you can also refresh in a minute. If you closed the payment page without paying, nothing was booked.';
       spinnerEl.style.display = 'inline-block';
     } else {
       titleEl.textContent = 'Booking not found';
@@ -88,12 +101,12 @@
     }
   }
 
-  if (!bookingId) {
+  if (!groupId && !bookingId) {
     spinnerEl.style.display = 'none';
     backBtn.style.display = 'inline-flex';
     titleEl.textContent = yocoStatus === 'cancelled' ? 'Booking cancelled' : 'No booking reference found';
     messageEl.textContent = yocoStatus === 'cancelled'
-      ? 'You cancelled before paying, so nothing was charged and no spot was booked.'
+      ? 'You cancelled before paying, so nothing was charged and nothing was booked.'
       : 'We couldn’t find a booking reference in this link.';
   } else if (yocoStatus === 'cancelled') {
     // The visitor explicitly cancelled at Yoco — no need to poll, nothing
@@ -102,7 +115,7 @@
     spinnerEl.style.display = 'none';
     backBtn.style.display = 'inline-flex';
     titleEl.textContent = 'Booking cancelled';
-    messageEl.textContent = 'You cancelled before paying, so nothing was charged and no spot was booked. Feel free to try again any time.';
+    messageEl.textContent = 'You cancelled before paying, so nothing was charged and nothing was booked. Feel free to try again any time.';
   } else {
     // Poll the real booking status (never the status= query param alone,
     // which is just Yoco's redirect hint and proves nothing by itself) —
@@ -112,20 +125,28 @@
     var maxAttempts = 10;
     function poll() {
       attempts++;
-      fetch(SUPABASE_URL + '/rest/v1/rpc/get_activity_booking_status', {
+      var rpcName = groupId ? 'get_activity_booking_status_by_group' : 'get_activity_booking_status';
+      var rpcBody = groupId ? { p_checkout_group_id: groupId } : { p_booking_id: bookingId };
+      fetch(SUPABASE_URL + '/rest/v1/rpc/' + rpcName, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
-        body: JSON.stringify({ p_booking_id: bookingId }),
+        body: JSON.stringify(rpcBody),
       })
         .then(function (res) { return res.json(); })
         .then(function (rows) {
-          var booking = Array.isArray(rows) ? rows[0] : null;
-          if (!booking) {
+          var bookings = Array.isArray(rows) ? rows : (rows ? [rows] : []);
+          if (!bookings.length) {
             showDone('not_found', null);
             return;
           }
-          if (booking.status === 'confirmed' || booking.status === 'failed') {
-            showDone(booking.status, booking);
+          var statuses = bookings.map(function (b) { return b.status; });
+          var allDone = statuses.every(function (s) { return s === 'confirmed' || s === 'failed'; });
+          if (allDone) {
+            // If every activity in the group confirmed, show confirmed;
+            // if any failed (shouldn't normally happen since they're paid
+            // together, but handled defensively), surface that instead.
+            var anyFailed = statuses.some(function (s) { return s === 'failed'; });
+            showDone(anyFailed ? 'failed' : 'confirmed', bookings);
             return;
           }
           // still 'pending' — retry for a bit, then show a "still
@@ -133,7 +154,7 @@
           if (attempts < maxAttempts) {
             setTimeout(poll, 2000);
           } else {
-            showDone('pending', booking);
+            showDone('pending', bookings);
           }
         })
         .catch(function () {
