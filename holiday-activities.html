@@ -90,31 +90,90 @@
       <span style="font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.85;">Holiday Activities</span>
       <h1 style="margin:0;font-size:42px;line-height:1.15;color:#fff;">Creative workshops, slime making &amp; summer splash days</h1>
       <p style="margin:0;font-size:16px;line-height:1.6;color:#fffdf8cc;max-width:560px;">From creative workshops to our popular slime making and summer splash sessions, there's always something fun happening at HomeTurf.</p>
-      <p style="margin:0;font-size:16px;line-height:1.6;color:#fffdf8cc;max-width:560px;">We're busy planning our December and January holiday activity days — stay tuned for updates!</p>
+      <p style="margin:0;font-size:16px;line-height:1.6;color:#fffdf8cc;max-width:560px;">Book and pay securely online below — spots are limited, so grab yours early!</p>
     </div>
   </div>
 
   <section class="section-pad">
-    <div class="card" style="padding:0;display:flex;flex-wrap:wrap;overflow:hidden;">
-      <div style="flex:1 1 320px;min-height:260px;">
-        <img src="./assets/holiday-activities/splash-slide.jpg" alt="Toddler sliding down a yellow inflatable slide into a splash pool" style="width:100%;height:100%;object-fit:cover;display:block;">
+    <div class="card" style="padding:40px;display:flex;flex-direction:column;gap:22px;">
+      <div>
+        <h2 style="margin:0 0 8px;font-size:26px;">Book a Holiday Activity</h2>
+        <p style="margin:0;color:var(--ink-soft);font-size:14.5px;line-height:1.6;max-width:600px;">Choose a date and time slot below, fill in your details, and pay securely via Yoco. You'll get an email confirmation right after payment, with our house rules and waiver.</p>
       </div>
-      <div style="flex:2 1 400px;padding:44px;display:flex;flex-direction:column;gap:16px;">
-        <span style="background:var(--tan);color:var(--ink);padding:5px 14px;border-radius:999px;font-size:13px;font-weight:700;width:fit-content;">Coming soon</span>
-        <h2 style="margin:0;font-size:26px;">December &amp; January Holiday Activity Days</h2>
-        <p style="margin:0;color:var(--ink-soft);font-size:15px;line-height:1.7;max-width:480px;">We're busy planning a line-up of holiday activity days to keep the kids entertained over the December and January school holidays. Stay tuned — dates, themes and bookings will be announced here soon.</p>
-        <div style="display:flex;align-items:center;gap:20px;margin-top:8px;flex-wrap:wrap;">
-          <a href="contact.html" class="btn btn-dark">Get Notified</a>
-        </div>
+
+      <div id="activities-status" style="display:none;background:var(--cream2);border-radius:14px;padding:18px 20px;font-size:14px;color:var(--ink-soft);"></div>
+
+      <div id="activities-slot-list"></div>
+
+      <div id="activities-form-wrap" style="display:none;border-top:1px solid var(--line);padding-top:24px;margin-top:4px;">
+        <div id="selected-slot-summary" style="font-size:15px;margin-bottom:18px;"></div>
+
+        <form id="activities-booking-form" style="display:flex;flex-direction:column;gap:16px;max-width:480px;">
+          <div>
+            <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Parent / guardian name</label>
+            <input id="parent-name" type="text" required style="width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;font-family:inherit;background:var(--cream);color:var(--ink);">
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Email (for your confirmation)</label>
+            <input id="parent-email" type="email" required style="width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;font-family:inherit;background:var(--cream);color:var(--ink);">
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Phone</label>
+            <input id="parent-phone" type="tel" required style="width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;font-family:inherit;background:var(--cream);color:var(--ink);">
+          </div>
+          <div style="display:flex;gap:16px;">
+            <div style="flex:1;">
+              <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Number of kids</label>
+              <input id="kids-count" type="number" min="1" max="50" value="1" required style="width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;font-family:inherit;background:var(--cream);color:var(--ink);">
+            </div>
+            <div style="flex:1;">
+              <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Number of adults</label>
+              <input id="adults-count" type="number" min="0" value="1" style="width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;font-family:inherit;background:var(--cream);color:var(--ink);">
+            </div>
+          </div>
+          <div id="max-adults-note" style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px;"></div>
+
+          <div>
+            <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Notes (optional)</label>
+            <textarea id="parent-notes" rows="2" style="width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;font-family:inherit;background:var(--cream);color:var(--ink);resize:vertical;"></textarea>
+          </div>
+
+          <div id="price-summary" style="font-size:18px;font-weight:800;"></div>
+
+          <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.6;color:var(--ink-soft);cursor:pointer;">
+            <input id="waiver-checkbox" type="checkbox" required style="margin-top:3px;flex:none;width:18px;height:18px;">
+            <span>I have read and agree to the <a href="#waiver-section" style="color:var(--ink);font-weight:700;">waiver &amp; house rules</a> below, entering the venue at my own risk, on behalf of myself and everyone in my party.</span>
+          </label>
+
+          <div id="activities-error" style="display:none;background:#fdeeee;color:#9c3b3b;border-radius:10px;padding:12px 14px;font-size:13.5px;"></div>
+
+          <button id="pay-btn" type="submit" class="btn btn-dark" style="margin-top:4px;">Pay with Yoco</button>
+        </form>
       </div>
+    </div>
+  </section>
+
+  <section class="section-pad" style="padding-top:0;" id="waiver-section">
+    <div class="card" style="background:var(--cream2);border:none;padding:40px;">
+      <h2 style="margin:0 0 14px;font-size:20px;">Waiver &amp; House Rules</h2>
+      <p style="margin:0 0 14px;color:var(--ink-soft);font-size:14px;line-height:1.7;">By booking and paying, you agree to the following on behalf of yourself and everyone in your party:</p>
+      <ol style="margin:0;padding-left:20px;color:var(--ink-soft);font-size:14px;line-height:1.9;">
+        <li>Entry is at your own risk. HomeTurf Events, its owners and staff accept no liability for injury, loss, or damage to persons or property arising from your visit, except where caused by our gross negligence.</li>
+        <li>Children must be supervised by a parent or responsible adult (minder) at all times. Up to 2 adults per child may attend at no extra charge; all adults attending are responsible for supervising their own children.</li>
+        <li>Parents/guardians are responsible for assessing whether an activity is suitable for their child, considering the recommended age range.</li>
+        <li>Please arrive on time for your booked slot — sessions run strictly within the booked time window and cannot be extended.</li>
+        <li>No refunds for late arrival, early departure, or no-shows. Rescheduling (subject to availability) may be requested at least 48 hours before your slot by contacting us directly.</li>
+        <li>We may take photos/videos during the session for HomeTurf Events marketing (social media, website). Let us know in advance if you'd prefer your child not to be photographed.</li>
+        <li>Please follow any on-site instructions from HomeTurf staff regarding safety and venue rules.</li>
+      </ol>
     </div>
   </section>
 
   <section class="section-pad" style="padding-top:0;">
     <div class="card" style="background:var(--cream2);border:none;padding:40px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;">
       <div style="flex:2 1 320px;min-width:0;">
-        <h2 style="margin:0 0 10px;font-size:22px;">Slime Making &amp; Summer Splash Days</h2>
-        <p style="margin:0;color:var(--ink-soft);font-size:14.5px;line-height:1.7;max-width:480px;">Our popular slime making sessions and summer splash days are a hit with the kids. Ask our team for upcoming dates and availability.</p>
+        <h2 style="margin:0 0 10px;font-size:22px;">Looking for something else?</h2>
+        <p style="margin:0;color:var(--ink-soft);font-size:14.5px;line-height:1.7;max-width:480px;">Ask our team about creative workshops, slime making sessions, or other upcoming dates not yet listed above.</p>
       </div>
       <a href="contact.html" class="btn btn-dark">Ask About These</a>
     </div>
@@ -169,5 +228,6 @@
   });
 })();
 </script>
+<script src="./activities.js"></script>
 </body>
 </html>

@@ -160,6 +160,32 @@
   <div id="bookings-cards" class="booking-cards"></div>
 
   <p id="empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:40px 0;">No bookings yet.</p>
+
+  <!-- Holiday activity bookings (e.g. Holiday Splash) — read-only for now;
+       slots themselves are still created directly in Supabase. -->
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin:48px 0 20px;">
+    <h1 style="margin:0;font-size:22px;">Activity Bookings</h1>
+    <button id="activity-refresh-btn" class="btn btn-outline" type="button">Refresh</button>
+  </div>
+  <div id="activity-error" style="color:#9c3b3b;font-size:13px;margin-bottom:12px;"></div>
+  <div id="activity-loading-msg" style="color:var(--ink-soft);font-size:14px;">Loading…</div>
+  <div class="card" style="overflow-x:auto;">
+    <table id="activity-table" style="display:none;">
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>Activity</th>
+          <th>Parent</th>
+          <th>Kids / Adults</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Waiver</th>
+        </tr>
+      </thead>
+      <tbody id="activity-tbody"></tbody>
+    </table>
+  </div>
+  <p id="activity-empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:40px 0;">No activity bookings yet.</p>
 </div>
 
 <!-- Edit booking modal -->

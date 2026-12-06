@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Booking Status — HomeTurf Events</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sage-dark:#6b7a63; --sage:#8a9a7e; --sage-light:#a7b09e;
+    --cream:#faf8f3; --cream2:#f3efe6;
+    --tan:#e8d9b8; --ink:#2b2e27; --ink-soft:#5c6155;
+    --line:#e3ddd0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .card{background:#fff;border-radius:22px;border:1px solid var(--line);max-width:460px;width:100%;padding:40px 36px;text-align:center;}
+  .icon{font-size:40px;margin-bottom:14px;}
+  h1{font-size:22px;margin:0 0 10px;font-weight:800;}
+  p{font-size:14.5px;color:var(--ink-soft);line-height:1.7;margin:0 0 8px;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 26px;border-radius:999px;font-weight:700;font-size:14.5px;border:none;cursor:pointer;text-decoration:none;margin-top:18px;background:var(--ink);color:var(--cream);}
+  .detail{background:var(--cream2);border-radius:14px;padding:16px 18px;margin-top:18px;text-align:left;font-size:13.5px;line-height:1.8;}
+  .spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--sage-dark);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:14px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="spinner" id="spinner"></div>
+  <h1 id="title">Checking your booking…</h1>
+  <p id="message">Just a moment while we confirm your payment with Yoco.</p>
+  <div id="detail" class="detail" style="display:none;"></div>
+  <a href="holiday-activities.html" class="btn" id="back-btn" style="display:none;">Back to Holiday Activities</a>
+</div>
+
+<script>
+(function () {
+  var SUPABASE_URL = 'https://ykgsgdluushttqtmvvji.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_VrJWlNWU-ZIGcdwVLtNCxQ_allWKR1a';
+
+  var params = new URLSearchParams(window.location.search);
+  var bookingId = params.get('booking');
+  var yocoStatus = params.get('status'); // 'success' | 'cancelled' | 'failed' — a hint only, never trusted alone
+
+  var titleEl = document.getElementById('title');
+  var messageEl = document.getElementById('message');
+  var spinnerEl = document.getElementById('spinner');
+  var detailEl = document.getElementById('detail');
+  var backBtn = document.getElementById('back-btn');
+
+  function fmtDate(dateStr) {
+    var parts = dateStr.split('-').map(function (x) { return parseInt(x, 10); });
+    var dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    var weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return weekdays[dt.getUTCDay()] + ', ' + parts[2] + ' ' + months[parts[1] - 1];
+  }
+  function fmtTime(t) { return String(t).slice(0, 5); }
+  function fmtRands(cents) {
+    return 'R' + (cents / 100).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function showDone(status, booking) {
+    spinnerEl.style.display = 'none';
+    backBtn.style.display = 'inline-flex';
+    if (status === 'confirmed') {
+      titleEl.textContent = 'You’re booked in! 🎉';
+      messageEl.textContent = 'Your payment went through and your spot is confirmed. A confirmation email with your booking details and our house rules is on its way to you.';
+      if (booking) {
+        detailEl.style.display = 'block';
+        detailEl.innerHTML =
+          '<strong>' + booking.activity_name + '</strong><br>' +
+          fmtDate(booking.slot_date) + ', ' + fmtTime(booking.start_time) + '–' + fmtTime(booking.end_time) + '<br>' +
+          booking.kids_count + ' kid' + (booking.kids_count === 1 ? '' : 's') + ' · ' + fmtRands(booking.amount_cents) + ' paid';
+      }
+    } else if (status === 'failed') {
+      titleEl.textContent = 'Payment didn’t go through';
+      messageEl.textContent = 'Your payment was not successful, so this spot wasn’t booked. No charge was made. Please try again, or contact us if you keep running into trouble.';
+    } else if (status === 'pending') {
+      titleEl.textContent = 'Still confirming…';
+      messageEl.textContent = 'We haven’t heard back from Yoco yet. If you completed payment, this page will update shortly — you can also refresh in a minute. If you closed the payment page without paying, this spot was not booked.';
+      spinnerEl.style.display = 'inline-block';
+    } else {
+      titleEl.textContent = 'Booking not found';
+      messageEl.textContent = 'We couldn’t find this booking. If you completed a payment, please contact us directly so we can check.';
+    }
+  }
+
+  if (!bookingId) {
+    spinnerEl.style.display = 'none';
+    backBtn.style.display = 'inline-flex';
+    titleEl.textContent = yocoStatus === 'cancelled' ? 'Booking cancelled' : 'No booking reference found';
+    messageEl.textContent = yocoStatus === 'cancelled'
+      ? 'You cancelled before paying, so nothing was charged and no spot was booked.'
+      : 'We couldn’t find a booking reference in this link.';
+  } else if (yocoStatus === 'cancelled') {
+    // The visitor explicitly cancelled at Yoco — no need to poll, nothing
+    // was charged. (If they somehow did pay anyway, the webhook will still
+    // confirm it in the backend independent of this page.)
+    spinnerEl.style.display = 'none';
+    backBtn.style.display = 'inline-flex';
+    titleEl.textContent = 'Booking cancelled';
+    messageEl.textContent = 'You cancelled before paying, so nothing was charged and no spot was booked. Feel free to try again any time.';
+  } else {
+    // Poll the real booking status (never the status= query param alone,
+    // which is just Yoco's redirect hint and proves nothing by itself) —
+    // the webhook may take a few seconds longer than this page's load to
+    // land, so retry a few times before giving up and calling it "pending".
+    var attempts = 0;
+    var maxAttempts = 10;
+    function poll() {
+      attempts++;
+      fetch(SUPABASE_URL + '/rest/v1/rpc/get_activity_booking_status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
+        body: JSON.stringify({ p_booking_id: bookingId }),
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (rows) {
+          var booking = Array.isArray(rows) ? rows[0] : null;
+          if (!booking) {
+            showDone('not_found', null);
+            return;
+          }
+          if (booking.status === 'confirmed' || booking.status === 'failed') {
+            showDone(booking.status, booking);
+            return;
+          }
+          // still 'pending' — retry for a bit, then show a "still
+          // confirming" state rather than spinning forever
+          if (attempts < maxAttempts) {
+            setTimeout(poll, 2000);
+          } else {
+            showDone('pending', booking);
+          }
+        })
+        .catch(function () {
+          if (attempts < maxAttempts) {
+            setTimeout(poll, 2000);
+          } else {
+            showDone('pending', null);
+          }
+        });
+    }
+    poll();
+  }
+})();
+</script>
+</body>
+</html>

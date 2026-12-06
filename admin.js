@@ -65,6 +65,7 @@ async function handleLogin() {
   }
   showAdmin();
   loadBookings();
+  loadActivityBookings();
 }
 
 async function handleLogout() {
@@ -498,6 +499,62 @@ async function saveEditModal() {
   await loadBookings();
 }
 
+// ---- Holiday activity bookings (read-only for now) ----
+
+function fmtRands(cents) {
+  return 'R' + (cents / 100).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtTime(t) {
+  return String(t).slice(0, 5);
+}
+
+async function loadActivityBookings() {
+  const errEl = document.getElementById('activity-error');
+  const loadingEl = document.getElementById('activity-loading-msg');
+  const tableEl = document.getElementById('activity-table');
+  const tbody = document.getElementById('activity-tbody');
+  const emptyEl = document.getElementById('activity-empty-msg');
+  errEl.textContent = '';
+  loadingEl.style.display = '';
+  tableEl.style.display = 'none';
+  emptyEl.style.display = 'none';
+
+  const { data, error } = await sb.rpc('admin_list_activity_bookings');
+  loadingEl.style.display = 'none';
+  if (error) {
+    errEl.textContent = 'Could not load activity bookings: ' + error.message;
+    return;
+  }
+  const rows = data || [];
+  if (!rows.length) {
+    emptyEl.style.display = '';
+    return;
+  }
+
+  const statusColors = {
+    pending: { bg: '#fdf3e0', color: '#8a6a1f' },
+    confirmed: { bg: '#e7f0e3', color: '#3f6b32' },
+    failed: { bg: '#fdeeee', color: '#9c3b3b' },
+    cancelled: { bg: '#f1f1f1', color: '#666' },
+  };
+
+  tbody.innerHTML = rows.map((b) => {
+    const sc = statusColors[b.status] || statusColors.pending;
+    return `
+    <tr>
+      <td>${fmtDate(b.slot_date)}<br><span style="color:var(--ink-soft);font-size:12.5px;">${fmtTime(b.start_time)}–${fmtTime(b.end_time)}</span></td>
+      <td>${escapeHtml(b.activity_name)}</td>
+      <td>${escapeHtml(b.parent_name)}<br><span style="color:var(--ink-soft);font-size:12.5px;">${escapeHtml(b.email)} · ${escapeHtml(b.phone)}</span></td>
+      <td>${b.kids_count} / ${b.adults_count}</td>
+      <td>${fmtRands(b.amount_cents)}</td>
+      <td><span class="status-pill" style="background:${sc.bg};color:${sc.color};">${escapeHtml(b.status)}</span></td>
+      <td>${b.waiver_accepted ? '✓' : '—'}</td>
+    </tr>`;
+  }).join('');
+  tableEl.classList.add('has-rows');
+  tableEl.style.display = 'table';
+}
+
 function initEvents() {
   document.getElementById('login-btn').addEventListener('click', handleLogin);
   document.getElementById('login-password').addEventListener('keydown', (e) => {
@@ -505,6 +562,7 @@ function initEvents() {
   });
   document.getElementById('logout-btn').addEventListener('click', handleLogout);
   document.getElementById('refresh-btn').addEventListener('click', loadBookings);
+  document.getElementById('activity-refresh-btn').addEventListener('click', loadActivityBookings);
   document.querySelectorAll('.filter-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
@@ -531,6 +589,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (session) {
     showAdmin();
     loadBookings();
+    loadActivityBookings();
   } else {
     showLogin();
   }
