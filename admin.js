@@ -180,12 +180,49 @@ function buildActionButtons(b) {
     pendingBtn.addEventListener('click', () => setStatus(b.id, 'pending'));
     wrap.appendChild(pendingBtn);
   }
+  // Invoice type dropdown + (for a payment plan) a months selector, plus
+  // the Generate button itself. Kept as one small inline control group
+  // rather than a separate button per type, since most bookings will only
+  // ever need one or two of these.
+  const invoiceWrap = document.createElement('span');
+  invoiceWrap.style.display = 'inline-flex';
+  invoiceWrap.style.gap = '6px';
+  invoiceWrap.style.alignItems = 'center';
+  invoiceWrap.style.marginRight = '6px';
+  invoiceWrap.style.marginBottom = '6px';
+
+  const typeSel = document.createElement('select');
+  typeSel.className = 'pill-btn';
+  typeSel.style.cssText = 'font:inherit;padding:6px 10px;cursor:pointer;margin:0;';
+  typeSel.innerHTML = `
+    <option value="deposit">Deposit (50%)</option>
+    <option value="final">Final Balance</option>
+    <option value="installment">Payment Plan</option>
+  `;
+
+  const monthsSel = document.createElement('select');
+  monthsSel.className = 'pill-btn';
+  monthsSel.style.cssText = 'font:inherit;padding:6px 10px;cursor:pointer;margin:0;display:none;';
+  for (let m = 3; m <= 12; m++) {
+    const opt = document.createElement('option');
+    opt.value = String(m);
+    opt.textContent = `${m} months`;
+    monthsSel.appendChild(opt);
+  }
+  typeSel.addEventListener('change', () => {
+    monthsSel.style.display = typeSel.value === 'installment' ? '' : 'none';
+  });
+
   const invoiceBtn = document.createElement('button');
   invoiceBtn.className = 'pill-btn';
   invoiceBtn.type = 'button';
   invoiceBtn.textContent = b.invoice_number ? `Re-send Invoice (${b.invoice_number})` : 'Generate Invoice';
-  invoiceBtn.addEventListener('click', () => generateInvoice(b, invoiceBtn));
-  wrap.appendChild(invoiceBtn);
+  invoiceBtn.addEventListener('click', () => generateInvoice(b, invoiceBtn, typeSel.value, parseInt(monthsSel.value, 10)));
+
+  invoiceWrap.appendChild(typeSel);
+  invoiceWrap.appendChild(monthsSel);
+  invoiceWrap.appendChild(invoiceBtn);
+  wrap.appendChild(invoiceWrap);
   return wrap;
 }
 
@@ -193,9 +230,10 @@ function buildActionButtons(b) {
 // function) and emails it to the venue owner only. On success, records an
 // invoice number against the booking (admin_mark_invoice_generated) so the
 // button can show "Re-send Invoice (INV-000X)" afterwards. Can be called
-// again for the same booking — each call issues a fresh invoice number,
-// since figures (chairs, tables, etc.) may have changed since the last one.
-async function generateInvoice(b, btn) {
+// again for the same booking — each call issues a fresh invoice number and
+// overwrites the previously stored invoice, since figures (chairs, tables,
+// etc.) or the invoice type itself may have changed since the last one.
+async function generateInvoice(b, btn, invoiceType, installmentMonths) {
   const errEl = document.getElementById('admin-error');
   errEl.textContent = '';
   const originalText = btn.textContent;
@@ -225,6 +263,8 @@ async function generateInvoice(b, btn) {
         packageLabel: b.package_label,
         addonsLabel: b.addons_label,
         notes: b.notes,
+        invoiceType: invoiceType || 'deposit',
+        installmentMonths: installmentMonths || 3,
       }),
     });
     const result = await resp.json().catch(() => ({}));
