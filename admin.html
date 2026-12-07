@@ -47,6 +47,7 @@
   .pill-btn{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1.5px solid var(--line);background:#fff;cursor:pointer;margin-right:6px;margin-bottom:6px;}
   .pill-btn:hover{border-color:var(--sage);}
   .filter-btn.active{background:var(--sage);border-color:var(--sage);color:#fff;}
+  .section-tab.active{background:var(--ink);border-color:var(--ink);color:#fff;}
 
   /* ---- Booking cards (used on all sizes below the table breakpoint) ---- */
   .booking-cards{display:flex;flex-direction:column;gap:14px;}
@@ -82,10 +83,10 @@
   }
 
   /* ---- Edit modal ---- */
-  #edit-overlay{display:none;position:fixed;inset:0;background:rgba(43,46,39,.45);z-index:200;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;}
-  #edit-overlay.open{display:flex;}
-  #edit-modal{background:#fff;border-radius:20px;max-width:640px;width:100%;padding:28px 28px 24px;display:flex;flex-direction:column;gap:18px;margin-bottom:40px;}
-  #edit-modal h2{margin:0;font-size:20px;}
+  #edit-overlay, #activity-edit-overlay{display:none;position:fixed;inset:0;background:rgba(43,46,39,.45);z-index:200;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;}
+  #edit-overlay.open, #activity-edit-overlay.open{display:flex;}
+  #edit-modal, #activity-edit-modal{background:#fff;border-radius:20px;max-width:640px;width:100%;padding:28px 28px 24px;display:flex;flex-direction:column;gap:18px;margin-bottom:40px;}
+  #edit-modal h2, #activity-edit-modal h2{margin:0;font-size:20px;}
   .edit-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(200px, 100%), 1fr));gap:14px;}
   .field select, .field textarea{width:100%;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;font-size:16px;background:var(--cream);color:var(--ink);}
   .field textarea{resize:vertical;min-height:70px;}
@@ -108,14 +109,20 @@
 </div>
 
 <div id="admin-view" style="display:none;max-width:1100px;margin:0 auto;padding:40px 20px 80px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px;">
-    <h1 style="margin:0;font-size:26px;">Booking Requests</h1>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:20px;">
+    <h1 style="margin:0;font-size:26px;" id="section-title">Booking Requests</h1>
     <div style="display:flex;gap:10px;align-items:center;">
       <button id="refresh-btn" class="btn btn-outline" type="button">Refresh</button>
       <button id="logout-btn" class="btn btn-outline" type="button">Sign Out</button>
     </div>
   </div>
 
+  <div style="display:flex;gap:10px;margin-bottom:24px;">
+    <button class="pill-btn section-tab active" data-section="party" type="button" style="font-size:13.5px;padding:9px 18px;">Party Bookings</button>
+    <button class="pill-btn section-tab" data-section="activity" type="button" style="font-size:13.5px;padding:9px 18px;">Activity Bookings</button>
+  </div>
+
+  <div id="party-section">
   <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="pill-btn filter-btn active" data-filter="all" type="button">All</button>
@@ -160,13 +167,9 @@
   <div id="bookings-cards" class="booking-cards"></div>
 
   <p id="empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:40px 0;">No bookings yet.</p>
-
-  <!-- Holiday activity bookings (e.g. Holiday Splash) — read-only for now;
-       slots themselves are still created directly in Supabase. -->
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin:48px 0 20px;">
-    <h1 style="margin:0;font-size:22px;">Activity Bookings</h1>
-    <button id="activity-refresh-btn" class="btn btn-outline" type="button">Refresh</button>
   </div>
+
+  <div id="activity-section" style="display:none;">
   <div id="activity-error" style="color:#9c3b3b;font-size:13px;margin-bottom:12px;"></div>
   <div id="activity-loading-msg" style="color:var(--ink-soft);font-size:14px;">Loading…</div>
   <div class="card" style="overflow-x:auto;">
@@ -180,12 +183,14 @@
           <th>Amount</th>
           <th>Status</th>
           <th>Waiver</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody id="activity-tbody"></tbody>
     </table>
   </div>
   <p id="activity-empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:40px 0;">No activity bookings yet.</p>
+  </div>
 </div>
 
 <!-- Edit booking modal -->
@@ -227,6 +232,37 @@
     <div class="modal-actions">
       <button id="edit-cancel-btn" class="btn btn-outline" type="button">Cancel</button>
       <button id="edit-save-btn" class="btn btn-dark" type="button">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit activity booking modal -->
+<div id="activity-edit-overlay">
+  <div id="activity-edit-modal">
+    <h2>Edit Activity Booking</h2>
+    <p style="margin:0;font-size:13px;color:var(--ink-soft);" id="activity-edit-subtitle"></p>
+    <div class="edit-grid">
+      <div class="field"><label for="activity-edit-name">Parent Name</label><input id="activity-edit-name" type="text"></div>
+      <div class="field"><label for="activity-edit-email">Email</label><input id="activity-edit-email" type="email"></div>
+      <div class="field"><label for="activity-edit-phone">Phone Number</label><input id="activity-edit-phone" type="tel"></div>
+      <div class="field"><label for="activity-edit-status">Status</label>
+        <select id="activity-edit-status">
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="failed">Failed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="field"><label for="activity-edit-kids">Number of Kids</label><input id="activity-edit-kids" type="number" min="1" max="50"></div>
+      <div class="field"><label for="activity-edit-amount">Amount (Rands)</label><input id="activity-edit-amount" type="number" min="0" step="0.01"></div>
+      <div class="field" style="grid-column:1/-1;"><label for="activity-edit-notes">Notes</label>
+        <textarea id="activity-edit-notes"></textarea>
+      </div>
+    </div>
+    <div id="activity-edit-error" style="color:#9c3b3b;font-size:13px;"></div>
+    <div class="modal-actions">
+      <button id="activity-edit-cancel-btn" class="btn btn-outline" type="button">Cancel</button>
+      <button id="activity-edit-save-btn" class="btn btn-dark" type="button">Save Changes</button>
     </div>
   </div>
 </div>

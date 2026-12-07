@@ -9,9 +9,12 @@ const SUPABASE_KEY = 'sb_publishable_VrJWlNWU-ZIGcdwVLtNCxQ_allWKR1a';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let allBookings = [];
+let allActivityBookings = [];
 let activeFilter = 'all';
 let activeSort = 'booking_date_asc';
 let editingId = null;
+let activityEditingId = null;
+let activeSection = 'party';
 
 // Package names offered in the edit dropdown. Kept as a flat list of names
 // here (not the full booking.js package data with pricing/includes, which
@@ -525,11 +528,12 @@ async function loadActivityBookings() {
     errEl.textContent = 'Could not load activity bookings: ' + error.message;
     return;
   }
-  const rows = data || [];
-  if (!rows.length) {
+  allActivityBookings = data || [];
+  if (!allActivityBookings.length) {
     emptyEl.style.display = '';
     return;
   }
+  emptyEl.style.display = 'none';
 
   const statusColors = {
     pending: { bg: '#fdf3e0', color: '#8a6a1f' },
@@ -538,10 +542,11 @@ async function loadActivityBookings() {
     cancelled: { bg: '#f1f1f1', color: '#666' },
   };
 
-  tbody.innerHTML = rows.map((b) => {
+  tbody.innerHTML = '';
+  allActivityBookings.forEach((b) => {
     const sc = statusColors[b.status] || statusColors.pending;
-    return `
-    <tr>
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
       <td>${fmtDate(b.slot_date)}<br><span style="color:var(--ink-soft);font-size:12.5px;">${fmtTime(b.start_time)}–${fmtTime(b.end_time)}</span></td>
       <td>${escapeHtml(b.activity_name)}</td>
       <td>${escapeHtml(b.parent_name)}<br><span style="color:var(--ink-soft);font-size:12.5px;">${escapeHtml(b.email)} · ${escapeHtml(b.phone)}</span></td>
@@ -549,10 +554,78 @@ async function loadActivityBookings() {
       <td>${fmtRands(b.amount_cents)}</td>
       <td><span class="status-pill" style="background:${sc.bg};color:${sc.color};">${escapeHtml(b.status)}</span></td>
       <td>${b.waiver_accepted ? '✓' : '—'}</td>
-    </tr>`;
-  }).join('');
+      <td style="white-space:nowrap;"></td>
+    `;
+    const editBtn = document.createElement('button');
+    editBtn.className = 'pill-btn';
+    editBtn.type = 'button';
+    editBtn.textContent = 'Edit';
+    editBtn.addEventListener('click', () => openActivityEditModal(b));
+    tr.lastElementChild.appendChild(editBtn);
+    tbody.appendChild(tr);
+  });
   tableEl.classList.add('has-rows');
   tableEl.style.display = 'table';
+}
+
+// --- Edit activity booking modal ---------------------------------------
+
+function openActivityEditModal(b) {
+  activityEditingId = b.id;
+  document.getElementById('activity-edit-error').textContent = '';
+  document.getElementById('activity-edit-subtitle').textContent =
+    `${b.activity_name} — ${fmtDate(b.slot_date)}, ${fmtTime(b.start_time)}–${fmtTime(b.end_time)}`;
+
+  document.getElementById('activity-edit-name').value = b.parent_name || '';
+  document.getElementById('activity-edit-email').value = b.email || '';
+  document.getElementById('activity-edit-phone').value = b.phone || '';
+  document.getElementById('activity-edit-status').value = b.status || 'pending';
+  document.getElementById('activity-edit-kids').value = b.kids_count ?? '';
+  document.getElementById('activity-edit-amount').value = (b.amount_cents / 100).toFixed(2);
+  document.getElementById('activity-edit-notes').value = b.notes || '';
+
+  document.getElementById('activity-edit-overlay').classList.add('open');
+}
+
+function closeActivityEditModal() {
+  document.getElementById('activity-edit-overlay').classList.remove('open');
+  activityEditingId = null;
+}
+
+async function saveActivityEditModal() {
+  if (!activityEditingId) return;
+  const errEl = document.getElementById('activity-edit-error');
+  errEl.textContent = '';
+
+  const saveBtn = document.getElementById('activity-edit-save-btn');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving…';
+
+  const val = (id) => document.getElementById(id).value.trim();
+  const kids = parseInt(val('activity-edit-kids'), 10);
+  const rands = parseFloat(val('activity-edit-amount'));
+
+  const { error } = await sb.rpc('admin_update_activity_booking', {
+    p_id: activityEditingId,
+    p_status: val('activity-edit-status'),
+    p_parent_name: val('activity-edit-name'),
+    p_email: val('activity-edit-email'),
+    p_phone: val('activity-edit-phone'),
+    p_kids_count: Number.isFinite(kids) ? kids : null,
+    p_amount_cents: Number.isFinite(rands) ? Math.round(rands * 100) : null,
+    p_notes: val('activity-edit-notes') || null,
+  });
+
+  saveBtn.disabled = false;
+  saveBtn.textContent = 'Save Changes';
+
+  if (error) {
+    errEl.textContent = 'Could not save: ' + error.message;
+    return;
+  }
+
+  closeActivityEditModal();
+  await loadActivityBookings();
 }
 
 function initEvents() {
@@ -561,8 +634,9 @@ function initEvents() {
     if (e.key === 'Enter') handleLogin();
   });
   document.getElementById('logout-btn').addEventListener('click', handleLogout);
-  document.getElementById('refresh-btn').addEventListener('click', loadBookings);
-  document.getElementById('activity-refresh-btn').addEventListener('click', loadActivityBookings);
+  // The Refresh button's action depends on which section tab is active —
+  // wired up by switchSection() via .onclick rather than here, so there's
+  // exactly one handler at a time instead of both sections reloading together.
   document.querySelectorAll('.filter-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
@@ -581,10 +655,32 @@ function initEvents() {
   document.getElementById('edit-overlay').addEventListener('click', (e) => {
     if (e.target.id === 'edit-overlay') closeEditModal();
   });
+
+  document.getElementById('activity-edit-cancel-btn').addEventListener('click', closeActivityEditModal);
+  document.getElementById('activity-edit-save-btn').addEventListener('click', saveActivityEditModal);
+  document.getElementById('activity-edit-overlay').addEventListener('click', (e) => {
+    if (e.target.id === 'activity-edit-overlay') closeActivityEditModal();
+  });
+
+  document.querySelectorAll('.section-tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchSection(btn.dataset.section));
+  });
+}
+
+function switchSection(section) {
+  activeSection = section;
+  document.querySelectorAll('.section-tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.section === section);
+  });
+  document.getElementById('party-section').style.display = section === 'party' ? '' : 'none';
+  document.getElementById('activity-section').style.display = section === 'activity' ? '' : 'none';
+  document.getElementById('section-title').textContent = section === 'party' ? 'Booking Requests' : 'Activity Bookings';
+  document.getElementById('refresh-btn').onclick = section === 'party' ? loadBookings : loadActivityBookings;
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
   initEvents();
+  switchSection('party');
   const { data: { session } } = await sb.auth.getSession();
   if (session) {
     showAdmin();
