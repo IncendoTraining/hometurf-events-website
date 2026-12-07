@@ -157,13 +157,12 @@ function renderForm() {
     const slot = availability.find((s) => s.slot_id === slotId);
     if (!slot) return '';
     const kids = selections.get(slotId);
-    const maxAdults = slot.max_adults_per_child * kids;
     return `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);">
         <div style="min-width:0;">
           <div style="font-weight:700;font-size:14.5px;">${escapeHtml(slot.activity_name)}</div>
           <div style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;">${escapeHtml(fmtDate(slot.slot_date))}, ${escapeHtml(fmtTime(slot.start_time))}–${escapeHtml(fmtTime(slot.end_time))}${slot.recommended_age ? ` · Age ${escapeHtml(slot.recommended_age)}` : ''}</div>
-          <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">Up to ${slot.max_adults_per_child} adults per child — max ${maxAdults} for ${kids} kid${kids === 1 ? '' : 's'}, at no extra charge.</div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">Up to ${slot.max_adults_per_child} adults per child, at no extra charge.</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex:none;">
           <label style="font-size:12.5px;color:var(--ink-soft);" for="kids-${slotId}">Kids</label>
