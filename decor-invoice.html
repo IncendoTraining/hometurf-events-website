@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Off-Site Decor Invoice — HomeTurf Events</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:#5c615511; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+  #status { padding:40px; color:#5c6155; text-align:center; }
+  #status.error { color:#b5793b; }
+</style>
+</head>
+<body>
+<div id="status">Loading invoice…</div>
+<script>
+(function () {
+  var SUPABASE_URL = 'https://ykgsgdluushttqtmvvji.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_VrJWlNWU-ZIGcdwVLtNCxQ_allWKR1a';
+
+  var statusEl = document.getElementById('status');
+
+  function showError(message) {
+    statusEl.textContent = message;
+    statusEl.className = 'error';
+    statusEl.style.display = 'block';
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var id = params.get('id');
+
+  if (!id) {
+    showError('No invoice was specified. Open this page via the link from the invoice email.');
+    return;
+  }
+
+  // Same pattern as invoice.html (for venue party bookings), but calls
+  // get_decor_invoice_html instead — an anonymous visitor can only ever
+  // read the invoice_html column for the one off-site decor invoice id in
+  // the link, never the rest of the row.
+  var url = SUPABASE_URL + '/rest/v1/rpc/get_decor_invoice_html';
+
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ p_id: id }),
+  })
+    .then(function (res) {
+      if (!res.ok) throw new Error('Request failed (' + res.status + ')');
+      return res.json();
+    })
+    .then(function (invoiceHtml) {
+      if (!invoiceHtml) {
+        showError("This invoice hasn't been generated yet, or the link is incorrect.");
+        return;
+      }
+      // Replace this whole page's document with the invoice HTML, rather
+      // than putting it inside an iframe — see invoice.html for why
+      // (iframe print/scroll clipping).
+      document.open();
+      document.write(invoiceHtml);
+      document.close();
+    })
+    .catch(function (err) {
+      showError('Could not load this invoice: ' + err.message);
+    });
+})();
+</script>
+</body>
+</html>

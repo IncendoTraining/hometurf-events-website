@@ -73,6 +73,7 @@ async function handleLogin() {
   loadBookings();
   loadActivityBookings();
   loadAvailability();
+  loadDecorInvoices();
 }
 
 async function handleLogout() {
@@ -868,6 +869,174 @@ async function deleteActivityBooking(id) {
   await loadAvailability();
 }
 
+// ---- Off-site decor invoices ----
+// Always generated from a blank form (never from a saved booking/inquiry
+// row) — picking a tier just preloads its package name + price into the
+// request sent to generate-decor-invoice. invoice_number comes from
+// admin_create_decor_invoice, which draws on the SAME sequence as
+// admin_mark_invoice_generated, so numbering stays one continuous series
+// across party-booking and off-site decor invoices.
+
+const DECOR_TIER_PRICES_RANDS = { Bud: 3000, Bloom: 4500, Blossom: 7500, Wildflower: null };
+
+let allDecorInvoices = [];
+
+async function generateDecorInvoice() {
+  const errEl = document.getElementById('decor-error');
+  errEl.textContent = '';
+  const btn = document.getElementById('decor-generate-btn');
+
+  const val = (id) => document.getElementById(id).value.trim();
+  const name = val('decor-name');
+  const email = val('decor-email');
+  const phone = val('decor-phone');
+  const date = val('decor-date');
+  const tier = val('decor-tier');
+  const location = val('decor-location');
+  const notes = val('decor-notes');
+  const transportStr = val('decor-transport');
+
+  if (!name) {
+    errEl.textContent = 'Client name is required.';
+    return;
+  }
+
+  const transportCents = transportStr ? Math.round(parseFloat(transportStr) * 100) : null;
+
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+
+  try {
+    const { data: created, error: createErr } = await sb.rpc('admin_create_decor_invoice', {
+      p_full_name: name,
+      p_email: email || null,
+      p_phone: phone || null,
+      p_event_date: date || null,
+      p_drop_off_location: location || null,
+      p_tier_label: tier || null,
+      p_transport_cents: transportCents,
+      p_notes: notes || null,
+    });
+    if (createErr) throw new Error(createErr.message);
+
+    const resp = await fetch(`${SUPABASE_URL}/functions/v1/generate-decor-invoice`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SUPABASE_KEY}`, 'apikey': SUPABASE_KEY },
+      body: JSON.stringify({
+        invoiceId: created.id,
+        invoiceNumber: created.invoice_number,
+        name,
+        email,
+        phone,
+        date: date || null,
+        dropOffLocation: location,
+        tierLabel: tier,
+        transportCents,
+        notes,
+      }),
+    });
+    const result = await resp.json().catch(() => ({}));
+    if (!resp.ok || result.ok === false) {
+      throw new Error(result.error || `Request failed (${resp.status})`);
+    }
+
+    // Clear the form for the next one, since this never prefills from a
+    // saved record.
+    document.getElementById('decor-name').value = '';
+    document.getElementById('decor-email').value = '';
+    document.getElementById('decor-phone').value = '';
+    document.getElementById('decor-date').value = '';
+    document.getElementById('decor-tier').value = '';
+    document.getElementById('decor-transport').value = '';
+    document.getElementById('decor-location').value = '';
+    document.getElementById('decor-notes').value = '';
+
+    await loadDecorInvoices();
+  } catch (err) {
+    errEl.textContent = 'Could not generate invoice: ' + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Generate Invoice';
+  }
+}
+
+async function loadDecorInvoices() {
+  const errEl = document.getElementById('decor-list-error');
+  const loadingEl = document.getElementById('decor-list-loading-msg');
+  const cardsWrap = document.getElementById('decor-cards');
+  const emptyEl = document.getElementById('decor-list-empty-msg');
+  errEl.textContent = '';
+  loadingEl.style.display = '';
+  cardsWrap.innerHTML = '';
+  emptyEl.style.display = 'none';
+
+  const { data, error } = await sb
+    .from('offsite_decor_invoices')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  loadingEl.style.display = 'none';
+  if (error) {
+    errEl.textContent = 'Could not load decor invoices: ' + error.message;
+    return;
+  }
+  allDecorInvoices = data || [];
+
+  if (!allDecorInvoices.length) {
+    emptyEl.style.display = '';
+    return;
+  }
+
+  allDecorInvoices.forEach((inv) => {
+    const card = document.createElement('div');
+    card.className = 'booking-card booking-card-compact';
+    const invoiceUrl = `https://hometurf-events.onrender.com/decor-invoice.html?id=${encodeURIComponent(inv.id)}`;
+    card.innerHTML = `
+      <div class="bc-top">
+        <div class="bc-datetime">${escapeHtml(inv.invoice_number || '-')}<span>${escapeHtml(inv.tier_label || 'Custom')}${inv.event_date ? ' · ' + escapeHtml(fmtDate(inv.event_date)) : ''}</span></div>
+      </div>
+      <div class="bc-guest">
+        ${escapeHtml(inv.full_name)}
+        ${inv.phone ? `<span class="bc-contact-line"><a href="tel:${escapeHtml(inv.phone)}">${escapeHtml(inv.phone)}</a></span>` : ''}
+        ${inv.email ? `<span class="bc-contact-line"><a href="mailto:${escapeHtml(inv.email)}">${escapeHtml(inv.email)}</a></span>` : ''}
+      </div>
+      ${inv.drop_off_location ? `<div class="bc-meta-row"><span>${escapeHtml(inv.drop_off_location)}</span></div>` : ''}
+    `;
+    const viewLink = document.createElement('a');
+    viewLink.href = invoiceUrl;
+    viewLink.target = '_blank';
+    viewLink.rel = 'noopener';
+    viewLink.className = 'pill-btn';
+    viewLink.textContent = 'View Invoice';
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'pill-btn pill-btn-danger';
+    deleteBtn.type = 'button';
+    deleteBtn.textContent = 'Delete';
+    deleteBtn.addEventListener('click', () => {
+      if (confirm(`Permanently delete the decor invoice for ${inv.full_name} (${inv.invoice_number || 'no number'})? This cannot be undone.`)) {
+        deleteDecorInvoice(inv.id);
+      }
+    });
+    const actions = document.createElement('div');
+    actions.className = 'bc-actions';
+    actions.appendChild(viewLink);
+    actions.appendChild(deleteBtn);
+    card.appendChild(actions);
+    cardsWrap.appendChild(card);
+  });
+}
+
+async function deleteDecorInvoice(id) {
+  const errEl = document.getElementById('decor-list-error');
+  errEl.textContent = '';
+  const { error } = await sb.from('offsite_decor_invoices').delete().eq('id', id);
+  if (error) {
+    errEl.textContent = 'Could not delete decor invoice: ' + error.message;
+    return;
+  }
+  await loadDecorInvoices();
+}
+
 function initEvents() {
   document.getElementById('login-btn').addEventListener('click', handleLogin);
   document.getElementById('login-password').addEventListener('keydown', (e) => {
@@ -909,6 +1078,8 @@ function initEvents() {
   document.querySelectorAll('.section-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchSection(btn.dataset.section));
   });
+
+  document.getElementById('decor-generate-btn').addEventListener('click', generateDecorInvoice);
 }
 
 function switchSection(section) {
@@ -918,10 +1089,14 @@ function switchSection(section) {
   });
   document.getElementById('party-section').style.display = section === 'party' ? '' : 'none';
   document.getElementById('activity-section').style.display = section === 'activity' ? '' : 'none';
-  document.getElementById('section-title').textContent = section === 'party' ? 'Booking Requests' : 'Activity Bookings';
+  document.getElementById('decor-section').style.display = section === 'decor' ? '' : 'none';
+  document.getElementById('section-title').textContent =
+    section === 'party' ? 'Booking Requests' : section === 'activity' ? 'Activity Bookings' : 'Decor Invoices';
   document.getElementById('refresh-btn').onclick = section === 'party'
     ? loadBookings
-    : () => { loadActivityBookings(); loadAvailability(); };
+    : section === 'activity'
+    ? () => { loadActivityBookings(); loadAvailability(); }
+    : loadDecorInvoices;
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -933,6 +1108,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadBookings();
     loadActivityBookings();
     loadAvailability();
+    loadDecorInvoices();
   } else {
     showLogin();
   }

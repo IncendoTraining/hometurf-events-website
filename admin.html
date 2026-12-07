@@ -129,9 +129,10 @@
     </div>
   </div>
 
-  <div style="display:flex;gap:10px;margin-bottom:24px;">
+  <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;">
     <button class="pill-btn section-tab active" data-section="party" type="button" style="font-size:13.5px;padding:9px 18px;">Party Bookings</button>
     <button class="pill-btn section-tab" data-section="activity" type="button" style="font-size:13.5px;padding:9px 18px;">Activity Bookings</button>
+    <button class="pill-btn section-tab" data-section="decor" type="button" style="font-size:13.5px;padding:9px 18px;">Decor Invoices</button>
   </div>
 
   <div id="party-section">
@@ -244,6 +245,51 @@
     </table>
   </div>
   <p id="availability-empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:30px 0;">No bookable slots yet.</p>
+  </div>
+</div>
+
+<!-- Off-site decor invoices: always a blank form (not linked to a saved
+     inquiry) with a tier dropdown that preloads the package name + price,
+     plus a transport/setup line the owner fills in once drop-off details
+     are confirmed with the client. Shares the same invoice number sequence
+     as party-booking invoices, so numbering stays one continuous series. -->
+<div id="decor-section" style="display:none;">
+  <div class="card" style="padding:28px 28px 24px;display:flex;flex-direction:column;gap:18px;max-width:640px;">
+    <div>
+      <h2 style="margin:0 0 6px;font-size:18px;">Generate Off-Site Decor Invoice</h2>
+      <p style="margin:0;color:var(--ink-soft);font-size:13.5px;">Starts blank every time. Pick a tier to preload its package name and price — transport/setup cost is left for you to fill in once drop-off details are confirmed.</p>
+    </div>
+    <div class="edit-grid">
+      <div class="field"><label for="decor-name">Client Name</label><input id="decor-name" type="text"></div>
+      <div class="field"><label for="decor-email">Email</label><input id="decor-email" type="email"></div>
+      <div class="field"><label for="decor-phone">Phone Number</label><input id="decor-phone" type="tel"></div>
+      <div class="field"><label for="decor-date">Event Date</label><input id="decor-date" type="date"></div>
+      <div class="field">
+        <label for="decor-tier">Tier</label>
+        <select id="decor-tier">
+          <option value="">Custom / no tier</option>
+          <option value="Bud">Bud — R3,000</option>
+          <option value="Bloom">Bloom — R4,500</option>
+          <option value="Blossom">Blossom — R7,500</option>
+          <option value="Wildflower">Wildflower — From R9,000</option>
+        </select>
+      </div>
+      <div class="field"><label for="decor-transport">Transport & Setup (Rands)</label><input id="decor-transport" type="number" min="0" step="0.01" placeholder="Fill in once confirmed"></div>
+    </div>
+    <div class="field"><label for="decor-location">Drop-off / Setup Location</label><input id="decor-location" type="text" placeholder="Address where decor will be set up"></div>
+    <div class="field"><label for="decor-notes">Notes</label><textarea id="decor-notes" rows="3" placeholder="Anything else for this invoice"></textarea></div>
+    <div id="decor-error" style="color:#9c3b3b;font-size:13px;"></div>
+    <div>
+      <button id="decor-generate-btn" class="btn btn-dark" type="button">Generate Invoice</button>
+    </div>
+  </div>
+
+  <div style="margin-top:28px;">
+    <h2 style="margin:0 0 16px;font-size:18px;">Generated Decor Invoices</h2>
+    <div id="decor-list-error" style="color:#9c3b3b;font-size:13px;margin-bottom:12px;"></div>
+    <div id="decor-list-loading-msg" style="color:var(--ink-soft);font-size:14px;">Loading…</div>
+    <div id="decor-cards" class="booking-cards"></div>
+    <p id="decor-list-empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:30px 0;">No off-site decor invoices yet.</p>
   </div>
 </div>
 
