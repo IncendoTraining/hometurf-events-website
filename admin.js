@@ -580,8 +580,10 @@ function activitySortComparator(sort) {
 function renderActivityTable() {
   const tableEl = document.getElementById('activity-table');
   const tbody = document.getElementById('activity-tbody');
+  const cardsWrap = document.getElementById('activity-cards');
   const emptyEl = document.getElementById('activity-empty-msg');
   tbody.innerHTML = '';
+  cardsWrap.innerHTML = '';
 
   const rows = (activeActivityFilter === 'all' ? allActivityBookings.slice() : allActivityBookings.filter((b) => b.activity_name === activeActivityFilter))
     .sort(activitySortComparator(activeActivitySort));
@@ -604,6 +606,8 @@ function renderActivityTable() {
 
   rows.forEach((b) => {
     const sc = statusColors[b.status] || statusColors.pending;
+
+    // --- Wide-screen table row ---
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${fmtDate(b.slot_date)}<br><span style="color:var(--ink-soft);font-size:12.5px;">${fmtTime(b.start_time)}–${fmtTime(b.end_time)}</span></td>
@@ -615,13 +619,48 @@ function renderActivityTable() {
       <td>${b.waiver_accepted ? '✓' : '—'}</td>
       <td style="white-space:nowrap;"></td>
     `;
-    const editBtn = document.createElement('button');
-    editBtn.className = 'pill-btn';
-    editBtn.type = 'button';
-    editBtn.textContent = 'Edit';
-    editBtn.addEventListener('click', () => openActivityEditModal(b));
-    tr.lastElementChild.appendChild(editBtn);
+    const tableEditBtn = document.createElement('button');
+    tableEditBtn.className = 'pill-btn';
+    tableEditBtn.type = 'button';
+    tableEditBtn.textContent = 'Edit';
+    tableEditBtn.addEventListener('click', () => openActivityEditModal(b));
+    tr.lastElementChild.appendChild(tableEditBtn);
     tbody.appendChild(tr);
+
+    // --- Mobile/narrow card ---
+    const card = document.createElement('div');
+    card.className = 'booking-card';
+    card.innerHTML = `
+      <div class="bc-top">
+        <div class="bc-datetime">${escapeHtml(fmtDate(b.slot_date))}<span>${escapeHtml(fmtTime(b.start_time))}–${escapeHtml(fmtTime(b.end_time))}</span></div>
+        <span class="status-pill" style="background:${sc.bg};color:${sc.color};">${escapeHtml(b.status)}</span>
+      </div>
+
+      <div class="bc-guest">
+        ${escapeHtml(b.parent_name)}
+        <span class="bc-contact-line"><a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a></span>
+        <span class="bc-contact-line"><a href="mailto:${escapeHtml(b.email)}">${escapeHtml(b.email)}</a></span>
+      </div>
+
+      <div class="bc-meta-row">
+        <span><strong>${escapeHtml(b.activity_name)}</strong></span>
+        <span>${b.kids_count} kid${b.kids_count === 1 ? '' : 's'}</span>
+      </div>
+      <div class="bc-meta-row">
+        <span>${fmtRands(b.amount_cents)}</span>
+        <span>Waiver: ${b.waiver_accepted ? '✓ accepted' : '— not accepted'}</span>
+      </div>
+    `;
+    const cardEditBtn = document.createElement('button');
+    cardEditBtn.className = 'pill-btn';
+    cardEditBtn.type = 'button';
+    cardEditBtn.textContent = 'Edit';
+    cardEditBtn.addEventListener('click', () => openActivityEditModal(b));
+    const cardActions = document.createElement('div');
+    cardActions.className = 'bc-actions';
+    cardActions.appendChild(cardEditBtn);
+    card.appendChild(cardActions);
+    cardsWrap.appendChild(card);
   });
   tableEl.classList.add('has-rows');
   tableEl.style.display = 'table';

@@ -70,9 +70,9 @@
   .bc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px;}
 
   /* Table is the compact view for wide screens; cards are used instead below 860px. */
-  #bookings-table{display:none;}
+  #bookings-table, #activity-table{display:none;}
   @media (min-width:860px){
-    #bookings-table.has-rows{display:table;}
+    #bookings-table.has-rows, #activity-table.has-rows{display:table;}
     .booking-cards{display:none;}
   }
 
@@ -80,6 +80,10 @@
     #admin-view{padding:24px 14px 60px !important;}
     #admin-view h1{font-size:22px !important;}
     .btn{padding:11px 16px;font-size:13.5px;}
+    .filter-btn, .activity-filter-btn{font-size:12.5px;}
+    .toolbar-row{flex-direction:column;align-items:stretch !important;}
+    .toolbar-row > label{width:100%;}
+    .toolbar-row select{flex:1;min-width:0;}
   }
 
   /* ---- Edit modal ---- */
@@ -123,7 +127,7 @@
   </div>
 
   <div id="party-section">
-  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+  <div class="toolbar-row" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="pill-btn filter-btn active" data-filter="all" type="button">All</button>
       <button class="pill-btn filter-btn" data-filter="pending" type="button">Pending</button>
@@ -170,7 +174,7 @@
   </div>
 
   <div id="activity-section" style="display:none;">
-  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+  <div class="toolbar-row" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
     <div id="activity-filter-bar" style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="pill-btn activity-filter-btn active" data-activity-filter="all" type="button">All</button>
     </div>
@@ -186,6 +190,7 @@
   </div>
   <div id="activity-error" style="color:#9c3b3b;font-size:13px;margin-bottom:12px;"></div>
   <div id="activity-loading-msg" style="color:var(--ink-soft);font-size:14px;">Loading…</div>
+  <!-- Wide-screen view: compact table -->
   <div class="card" style="overflow-x:auto;">
     <table id="activity-table" style="display:none;">
       <thead>
@@ -203,6 +208,10 @@
       <tbody id="activity-tbody"></tbody>
     </table>
   </div>
+
+  <!-- Narrow-screen / mobile view: one card per activity booking -->
+  <div id="activity-cards" class="booking-cards"></div>
+
   <p id="activity-empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:40px 0;">No activity bookings yet.</p>
   </div>
 </div>
