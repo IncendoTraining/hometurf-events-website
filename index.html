@@ -579,13 +579,16 @@
 // is open (so it can't slide away out from under an open menu). Requires
 // a minimum accumulated scroll distance before reacting, so small/jittery
 // scrolls (trackpad judder, a bounce at the top) don't flip it back and
-// forth.
+// forth. Revealing on scroll-up takes a larger upward scroll than hiding
+// on scroll-down does, so the nav doesn't keep flashing back on a small
+// upward wobble while scrolling down.
 (function () {
   var nav = document.getElementById('site-nav');
   var mobileLinks = document.getElementById('nav-links');
   if (!nav) return;
 
-  var THRESHOLD = 24;
+  var HIDE_THRESHOLD = 24;
+  var REVEAL_THRESHOLD = 80;
   var lastY = window.scrollY;
   var accum = 0;
   var ticking = false;
@@ -606,12 +609,12 @@
       accum += delta;
     }
 
-    if (accum > THRESHOLD) {
+    if (accum > HIDE_THRESHOLD) {
       nav.style.transform = 'translateY(-100%)';
-      accum = THRESHOLD;
-    } else if (accum < -THRESHOLD) {
+      accum = HIDE_THRESHOLD;
+    } else if (accum < -REVEAL_THRESHOLD) {
       nav.style.transform = 'translateY(0)';
-      accum = -THRESHOLD;
+      accum = -REVEAL_THRESHOLD;
     }
 
     lastY = y;
