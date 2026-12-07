@@ -576,25 +576,44 @@
 
 // Hide the sticky nav on scroll-down, reveal it on scroll-up. Always shown
 // near the top of the page, and never hidden while the mobile menu panel
-// is open (so it can't slide away out from under an open menu).
+// is open (so it can't slide away out from under an open menu). Requires
+// a minimum accumulated scroll distance before reacting, so small/jittery
+// scrolls (trackpad judder, a bounce at the top) don't flip it back and
+// forth.
 (function () {
   var nav = document.getElementById('site-nav');
   var mobileLinks = document.getElementById('nav-links');
   if (!nav) return;
 
+  var THRESHOLD = 24;
   var lastY = window.scrollY;
+  var accum = 0;
   var ticking = false;
 
   function onScroll() {
     var y = window.scrollY;
     var menuOpen = mobileLinks && mobileLinks.classList.contains('open');
-    if (y <= 80 || menuOpen) {
+    var delta = y - lastY;
+
+    if (y <= 120 || menuOpen) {
       nav.style.transform = 'translateY(0)';
-    } else if (y > lastY) {
-      nav.style.transform = 'translateY(-100%)';
-    } else if (y < lastY) {
-      nav.style.transform = 'translateY(0)';
+      accum = 0;
+    } else if ((delta > 0 && accum < 0) || (delta < 0 && accum > 0)) {
+      // Direction reversed — start the accumulator over instead of
+      // carrying over distance scrolled the other way.
+      accum = delta;
+    } else {
+      accum += delta;
     }
+
+    if (accum > THRESHOLD) {
+      nav.style.transform = 'translateY(-100%)';
+      accum = THRESHOLD;
+    } else if (accum < -THRESHOLD) {
+      nav.style.transform = 'translateY(0)';
+      accum = -THRESHOLD;
+    }
+
     lastY = y;
     ticking = false;
   }
