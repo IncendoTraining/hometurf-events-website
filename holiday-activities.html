@@ -63,6 +63,11 @@
     #nav-links .navlink{padding:12px 14px;border-radius:10px;}
     #nav-links .btn{align-self:stretch;text-align:center;}
   }
+
+  /* Day dropdowns in the activity slot picker: hide the native disclosure
+     triangle (Chrome/Safari render it via this pseudo-element even with
+     list-style:none on <summary>) since we draw our own arrow instead. */
+  .day-dropdown summary::-webkit-details-marker{display:none;}
 </style>
 </head>
 <body>
