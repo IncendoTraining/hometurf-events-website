@@ -62,17 +62,27 @@ async function loadAvailability() {
 
 function renderSlotList() {
   const listEl = document.getElementById('activities-slot-list');
-  // Group by date, so each date is a clear header with its slots underneath.
-  const byDate = {};
+  // Group by activity, so each activity (e.g. "Holiday Splash") is a clear
+  // header with all its date/time slots listed underneath, in date order.
+  const byActivity = {};
+  const activityOrder = [];
   availability.forEach((s) => {
-    (byDate[s.slot_date] = byDate[s.slot_date] || []).push(s);
+    if (!byActivity[s.activity_type_id]) {
+      byActivity[s.activity_type_id] = { name: s.activity_name, slots: [] };
+      activityOrder.push(s.activity_type_id);
+    }
+    byActivity[s.activity_type_id].slots.push(s);
   });
 
-  listEl.innerHTML = Object.keys(byDate).sort().map((date) => {
-    const slots = byDate[date];
+  listEl.innerHTML = activityOrder.map((activityTypeId) => {
+    const group = byActivity[activityTypeId];
+    const slots = group.slots.slice().sort((a, b) => {
+      if (a.slot_date !== b.slot_date) return a.slot_date < b.slot_date ? -1 : 1;
+      return a.start_time < b.start_time ? -1 : a.start_time > b.start_time ? 1 : 0;
+    });
     return `
       <div style="margin-bottom:18px;">
-        <div style="font-weight:700;font-size:15px;margin-bottom:10px;">${escapeHtml(fmtDate(date))}</div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:10px;">${escapeHtml(group.name)}</div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
           ${slots.map((s) => {
             const full = s.kids_available <= 0;
@@ -81,7 +91,7 @@ function renderSlotList() {
             <button type="button" class="slot-btn" data-slot-id="${s.slot_id}" ${full ? 'disabled' : ''}
               style="padding:14px 18px;border-radius:14px;border:1.5px solid ${selected ? 'var(--sage-dark)' : 'var(--line)'};background:${selected ? 'var(--sage)' : '#fff'};color:${selected ? '#fff' : 'var(--ink)'};cursor:${full ? 'not-allowed' : 'pointer'};opacity:${full ? '.5' : '1'};text-align:left;min-width:170px;font-family:inherit;position:relative;">
               ${selected ? '<div style="position:absolute;top:10px;right:12px;font-size:15px;">✓</div>' : ''}
-              <div style="font-weight:700;font-size:14.5px;${selected ? 'padding-right:16px;' : ''}">${escapeHtml(s.activity_name)}</div>
+              <div style="font-weight:700;font-size:14.5px;${selected ? 'padding-right:16px;' : ''}">${escapeHtml(fmtDate(s.slot_date))}</div>
               <div style="font-size:13px;opacity:.85;margin-top:2px;">${escapeHtml(fmtTime(s.start_time))} – ${escapeHtml(fmtTime(s.end_time))}</div>
               <div style="font-size:12.5px;margin-top:6px;">${full ? 'Fully booked' : `${fmtRands(s.price_per_child_cents)}/child`}</div>
             </button>`;
