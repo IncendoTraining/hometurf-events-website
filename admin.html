@@ -46,7 +46,7 @@
   td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;}
   .pill-btn{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1.5px solid var(--line);background:#fff;cursor:pointer;margin-right:6px;margin-bottom:6px;}
   .pill-btn:hover{border-color:var(--sage);}
-  .filter-btn.active{background:var(--sage);border-color:var(--sage);color:#fff;}
+  .filter-btn.active, .activity-filter-btn.active{background:var(--sage);border-color:var(--sage);color:#fff;}
   .section-tab.active{background:var(--ink);border-color:var(--ink);color:#fff;}
 
   /* ---- Booking cards (used on all sizes below the table breakpoint) ---- */
@@ -170,6 +170,20 @@
   </div>
 
   <div id="activity-section" style="display:none;">
+  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+    <div id="activity-filter-bar" style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="pill-btn activity-filter-btn active" data-activity-filter="all" type="button">All</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-soft);">
+      Sort by
+      <select id="activity-sort-select" class="pill-btn" style="font:inherit;padding:8px 12px;cursor:pointer;">
+        <option value="slot_date_asc">Activity date (soonest first)</option>
+        <option value="slot_date_desc">Activity date (latest first)</option>
+        <option value="created_desc">Most recently booked</option>
+        <option value="created_asc">Oldest booking first</option>
+      </select>
+    </label>
+  </div>
   <div id="activity-error" style="color:#9c3b3b;font-size:13px;margin-bottom:12px;"></div>
   <div id="activity-loading-msg" style="color:var(--ink-soft);font-size:14px;">Loading…</div>
   <div class="card" style="overflow-x:auto;">

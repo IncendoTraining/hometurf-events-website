@@ -12,6 +12,8 @@ let allBookings = [];
 let allActivityBookings = [];
 let activeFilter = 'all';
 let activeSort = 'booking_date_asc';
+let activeActivityFilter = 'all';
+let activeActivitySort = 'slot_date_asc';
 let editingId = null;
 let activityEditingId = null;
 let activeSection = 'party';
@@ -515,12 +517,10 @@ async function loadActivityBookings() {
   const errEl = document.getElementById('activity-error');
   const loadingEl = document.getElementById('activity-loading-msg');
   const tableEl = document.getElementById('activity-table');
-  const tbody = document.getElementById('activity-tbody');
-  const emptyEl = document.getElementById('activity-empty-msg');
   errEl.textContent = '';
   loadingEl.style.display = '';
   tableEl.style.display = 'none';
-  emptyEl.style.display = 'none';
+  document.getElementById('activity-empty-msg').style.display = 'none';
 
   const { data, error } = await sb.rpc('admin_list_activity_bookings');
   loadingEl.style.display = 'none';
@@ -529,8 +529,68 @@ async function loadActivityBookings() {
     return;
   }
   allActivityBookings = data || [];
-  if (!allActivityBookings.length) {
+  buildActivityFilterBar();
+  renderActivityTable();
+}
+
+// Rebuilds the filter tabs from whichever activities actually have
+// bookings (e.g. "Holiday Splash"), so a new activity type just shows up
+// here automatically rather than needing a hardcoded list kept in sync.
+function buildActivityFilterBar() {
+  const bar = document.getElementById('activity-filter-bar');
+  const names = Array.from(new Set(allActivityBookings.map((b) => b.activity_name))).sort();
+
+  // If the currently active filter no longer exists among the loaded
+  // bookings (e.g. it was the only booking for that activity and it just
+  // got deleted/changed), fall back to "All" rather than showing an empty
+  // table with no obvious way back.
+  if (activeActivityFilter !== 'all' && !names.includes(activeActivityFilter)) {
+    activeActivityFilter = 'all';
+  }
+
+  bar.innerHTML = '<button class="pill-btn activity-filter-btn" data-activity-filter="all" type="button">All</button>' +
+    names.map((name) => `<button class="pill-btn activity-filter-btn" data-activity-filter="${escapeHtml(name)}" type="button">${escapeHtml(name)}</button>`).join('');
+
+  bar.querySelectorAll('.activity-filter-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.activityFilter === activeActivityFilter);
+    btn.addEventListener('click', () => {
+      activeActivityFilter = btn.dataset.activityFilter;
+      bar.querySelectorAll('.activity-filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      renderActivityTable();
+    });
+  });
+}
+
+// Mirrors sortComparator() for party bookings: "slot_date" = when the
+// activity session itself happens, "created" = when the booking was made.
+function activitySortComparator(sort) {
+  switch (sort) {
+    case 'slot_date_desc':
+      return (a, b) => (b.slot_date || '').localeCompare(a.slot_date || '') || (b.start_time || '').localeCompare(a.start_time || '');
+    case 'created_desc':
+      return (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    case 'created_asc':
+      return (a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0);
+    case 'slot_date_asc':
+    default:
+      return (a, b) => (a.slot_date || '').localeCompare(b.slot_date || '') || (a.start_time || '').localeCompare(b.start_time || '');
+  }
+}
+
+function renderActivityTable() {
+  const tableEl = document.getElementById('activity-table');
+  const tbody = document.getElementById('activity-tbody');
+  const emptyEl = document.getElementById('activity-empty-msg');
+  tbody.innerHTML = '';
+
+  const rows = (activeActivityFilter === 'all' ? allActivityBookings.slice() : allActivityBookings.filter((b) => b.activity_name === activeActivityFilter))
+    .sort(activitySortComparator(activeActivitySort));
+
+  if (!rows.length) {
+    tableEl.classList.remove('has-rows');
+    tableEl.style.display = 'none';
     emptyEl.style.display = '';
+    emptyEl.textContent = allActivityBookings.length ? `No bookings for ${activeActivityFilter}.` : 'No activity bookings yet.';
     return;
   }
   emptyEl.style.display = 'none';
@@ -542,8 +602,7 @@ async function loadActivityBookings() {
     cancelled: { bg: '#f1f1f1', color: '#666' },
   };
 
-  tbody.innerHTML = '';
-  allActivityBookings.forEach((b) => {
+  rows.forEach((b) => {
     const sc = statusColors[b.status] || statusColors.pending;
     const tr = document.createElement('tr');
     tr.innerHTML = `
@@ -648,6 +707,10 @@ function initEvents() {
   document.getElementById('sort-select').addEventListener('change', (e) => {
     activeSort = e.target.value;
     renderTable();
+  });
+  document.getElementById('activity-sort-select').addEventListener('change', (e) => {
+    activeActivitySort = e.target.value;
+    renderActivityTable();
   });
 
   document.getElementById('edit-cancel-btn').addEventListener('click', closeEditModal);
