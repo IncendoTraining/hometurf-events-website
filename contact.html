@@ -82,7 +82,7 @@
 <div style="width:100%;display:flex;flex-direction:column;background:var(--cream);">
 
   <div style="background:linear-gradient(160deg,var(--sage-light) 0%,var(--sage) 45%,var(--sage-dark) 100%);">
-    <div style="position:sticky;top:0;z-index:100;background:var(--sage);box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+    <div id="site-nav" style="position:sticky;top:0;z-index:100;background:var(--sage);box-shadow:0 2px 10px rgba(0,0,0,0.08);transition:transform .25s ease;">
       <nav style="position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:8px 32px;max-width:1240px;margin:0 auto;box-sizing:border-box;">
         <a href="index.html#home" style="font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#fff;opacity:.85;white-space:nowrap;">HomeTurf Events</a>
         <div id="nav-links" style="display:flex;gap:26px;flex-wrap:wrap;align-items:center;">
@@ -211,6 +211,39 @@
   window.addEventListener('resize', function () {
     if (window.innerWidth >= 759) setOpen(false);
   });
+})();
+
+// Hide the sticky nav on scroll-down, reveal it on scroll-up. Always shown
+// near the top of the page, and never hidden while the mobile menu panel
+// is open (so it can't slide away out from under an open menu).
+(function () {
+  var nav = document.getElementById('site-nav');
+  var mobileLinks = document.getElementById('nav-links');
+  if (!nav) return;
+
+  var lastY = window.scrollY;
+  var ticking = false;
+
+  function onScroll() {
+    var y = window.scrollY;
+    var menuOpen = mobileLinks && mobileLinks.classList.contains('open');
+    if (y <= 80 || menuOpen) {
+      nav.style.transform = 'translateY(0)';
+    } else if (y > lastY) {
+      nav.style.transform = 'translateY(-100%)';
+    } else if (y < lastY) {
+      nav.style.transform = 'translateY(0)';
+    }
+    lastY = y;
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      window.requestAnimationFrame(onScroll);
+      ticking = true;
+    }
+  }, { passive: true });
 })();
 </script>
 </body>
