@@ -755,26 +755,20 @@ function renderActivityTable() {
 
     // --- Mobile/narrow card ---
     const card = document.createElement('div');
-    card.className = 'booking-card';
+    card.className = 'booking-card booking-card-compact';
     card.innerHTML = `
       <div class="bc-top">
-        <div class="bc-datetime">${escapeHtml(fmtDate(b.slot_date))}<span>${escapeHtml(fmtTime(b.start_time))}–${escapeHtml(fmtTime(b.end_time))}</span></div>
-        <span class="status-pill" style="background:${sc.bg};color:${sc.color};">${escapeHtml(b.status)}</span>
+        <div class="bc-datetime">${escapeHtml(b.activity_name)}<span>${escapeHtml(fmtDate(b.slot_date))} · ${escapeHtml(fmtTime(b.start_time))}–${escapeHtml(fmtTime(b.end_time))}</span></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span class="status-pill" style="background:${sc.bg};color:${sc.color};">${escapeHtml(b.status)}</span>
+          <span style="font-size:12.5px;color:var(--ink-soft);">${b.kids_count} kid${b.kids_count === 1 ? '' : 's'} · ${fmtRands(b.amount_cents)}</span>
+        </div>
       </div>
 
       <div class="bc-guest">
         ${escapeHtml(b.parent_name)}
         <span class="bc-contact-line"><a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a></span>
         <span class="bc-contact-line"><a href="mailto:${escapeHtml(b.email)}">${escapeHtml(b.email)}</a></span>
-      </div>
-
-      <div class="bc-meta-row">
-        <span><strong>${escapeHtml(b.activity_name)}</strong></span>
-        <span>${b.kids_count} kid${b.kids_count === 1 ? '' : 's'}</span>
-      </div>
-      <div class="bc-meta-row">
-        <span>${fmtRands(b.amount_cents)}</span>
-        <span>Waiver: ${b.waiver_accepted ? '✓ accepted' : '— not accepted'}</span>
       </div>
     `;
     const cardEditBtn = document.createElement('button');
