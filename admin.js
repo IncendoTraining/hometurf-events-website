@@ -109,6 +109,17 @@ async function setStatus(id, status) {
   await loadBookings();
 }
 
+async function deleteBooking(id) {
+  const errEl = document.getElementById('admin-error');
+  errEl.textContent = '';
+  const { error } = await sb.rpc('admin_delete_booking', { p_id: id });
+  if (error) {
+    errEl.textContent = 'Could not delete booking: ' + error.message;
+    return;
+  }
+  await loadBookings();
+}
+
 // Splits on commas that are NOT inside parentheses, so an add-on label that
 // itself contains a comma — e.g. "Photography (2hrs, HomeTurf Media)" —
 // survives as one item instead of being torn in two at the inner comma.
@@ -187,6 +198,16 @@ function buildActionButtons(b) {
     pendingBtn.addEventListener('click', () => setStatus(b.id, 'pending'));
     wrap.appendChild(pendingBtn);
   }
+  const deleteBtn = document.createElement('button');
+  deleteBtn.className = 'pill-btn pill-btn-danger';
+  deleteBtn.type = 'button';
+  deleteBtn.textContent = 'Delete';
+  deleteBtn.addEventListener('click', () => {
+    if (confirm(`Permanently delete the booking for ${b.full_name} (${fmtDate(b.booking_date)}, ${b.time_slot})? This cannot be undone.`)) {
+      deleteBooking(b.id);
+    }
+  });
+  wrap.appendChild(deleteBtn);
   // Invoice type dropdown + (for a payment plan) a months selector, plus
   // the Generate button itself. Kept as one small inline control group
   // rather than a separate button per type, since most bookings will only
@@ -674,6 +695,16 @@ function renderActivityTable() {
     tableEditBtn.textContent = 'Edit';
     tableEditBtn.addEventListener('click', () => openActivityEditModal(b));
     tr.lastElementChild.appendChild(tableEditBtn);
+    const tableDeleteBtn = document.createElement('button');
+    tableDeleteBtn.className = 'pill-btn pill-btn-danger';
+    tableDeleteBtn.type = 'button';
+    tableDeleteBtn.textContent = 'Delete';
+    tableDeleteBtn.addEventListener('click', () => {
+      if (confirm(`Permanently delete the ${b.activity_name} booking for ${b.parent_name} (${fmtDate(b.slot_date)}, ${fmtTime(b.start_time)}–${fmtTime(b.end_time)})? This cannot be undone.`)) {
+        deleteActivityBooking(b.id);
+      }
+    });
+    tr.lastElementChild.appendChild(tableDeleteBtn);
     tbody.appendChild(tr);
 
     // --- Mobile/narrow card ---
@@ -705,9 +736,19 @@ function renderActivityTable() {
     cardEditBtn.type = 'button';
     cardEditBtn.textContent = 'Edit';
     cardEditBtn.addEventListener('click', () => openActivityEditModal(b));
+    const cardDeleteBtn = document.createElement('button');
+    cardDeleteBtn.className = 'pill-btn pill-btn-danger';
+    cardDeleteBtn.type = 'button';
+    cardDeleteBtn.textContent = 'Delete';
+    cardDeleteBtn.addEventListener('click', () => {
+      if (confirm(`Permanently delete the ${b.activity_name} booking for ${b.parent_name} (${fmtDate(b.slot_date)}, ${fmtTime(b.start_time)}–${fmtTime(b.end_time)})? This cannot be undone.`)) {
+        deleteActivityBooking(b.id);
+      }
+    });
     const cardActions = document.createElement('div');
     cardActions.className = 'bc-actions';
     cardActions.appendChild(cardEditBtn);
+    cardActions.appendChild(cardDeleteBtn);
     card.appendChild(cardActions);
     cardsWrap.appendChild(card);
   });
@@ -771,6 +812,17 @@ async function saveActivityEditModal() {
   }
 
   closeActivityEditModal();
+  await loadActivityBookings();
+}
+
+async function deleteActivityBooking(id) {
+  const errEl = document.getElementById('activity-error');
+  errEl.textContent = '';
+  const { error } = await sb.rpc('admin_delete_activity_booking', { p_id: id });
+  if (error) {
+    errEl.textContent = 'Could not delete activity booking: ' + error.message;
+    return;
+  }
   await loadActivityBookings();
 }
 
