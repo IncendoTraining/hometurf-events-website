@@ -218,6 +218,28 @@
   <div id="activity-cards" class="booking-cards"></div>
 
   <p id="activity-empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:40px 0;">No activity bookings yet.</p>
+
+  <!-- Slot availability — read-only: spots left per bookable date/time.
+       Slots themselves are still created/edited directly in Supabase. -->
+  <h2 style="margin:40px 0 16px;font-size:18px;">Availability</h2>
+  <div id="availability-error" style="color:#9c3b3b;font-size:13px;margin-bottom:12px;"></div>
+  <div id="availability-loading-msg" style="color:var(--ink-soft);font-size:14px;">Loading…</div>
+  <div class="card" style="overflow-x:auto;">
+    <table id="availability-table" style="display:none;">
+      <thead>
+        <tr>
+          <th>Activity</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Capacity</th>
+          <th>Booked</th>
+          <th>Spots Left</th>
+        </tr>
+      </thead>
+      <tbody id="availability-tbody"></tbody>
+    </table>
+  </div>
+  <p id="availability-empty-msg" style="display:none;color:var(--ink-soft);font-size:14px;text-align:center;padding:30px 0;">No bookable slots yet.</p>
   </div>
 </div>
 

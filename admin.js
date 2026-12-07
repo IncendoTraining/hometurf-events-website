@@ -72,6 +72,7 @@ async function handleLogin() {
   showAdmin();
   loadBookings();
   loadActivityBookings();
+  loadAvailability();
 }
 
 async function handleLogout() {
@@ -558,6 +559,51 @@ async function loadActivityBookings() {
   renderActivityTable();
 }
 
+// Read-only slot availability (spots left per bookable date/time), shown
+// under the activity bookings list. Uses the same get_activity_availability
+// RPC the public booking page itself reads from — it's already safe for
+// any signed-in/anon caller (no customer PII, just slot capacity numbers).
+async function loadAvailability() {
+  const errEl = document.getElementById('availability-error');
+  const loadingEl = document.getElementById('availability-loading-msg');
+  const tableEl = document.getElementById('availability-table');
+  const tbody = document.getElementById('availability-tbody');
+  const emptyEl = document.getElementById('availability-empty-msg');
+  errEl.textContent = '';
+  loadingEl.style.display = '';
+  tableEl.style.display = 'none';
+  emptyEl.style.display = 'none';
+
+  const { data, error } = await sb.rpc('get_activity_availability');
+  loadingEl.style.display = 'none';
+  if (error) {
+    errEl.textContent = 'Could not load availability: ' + error.message;
+    return;
+  }
+  const rows = (data || []).slice().sort((a, b) =>
+    (a.slot_date || '').localeCompare(b.slot_date || '') || (a.start_time || '').localeCompare(b.start_time || '')
+  );
+  if (!rows.length) {
+    emptyEl.style.display = '';
+    return;
+  }
+
+  tbody.innerHTML = rows.map((s) => {
+    const booked = s.max_kids - s.kids_available;
+    const full = s.kids_available <= 0;
+    return `
+    <tr>
+      <td>${escapeHtml(s.activity_name)}</td>
+      <td>${escapeHtml(fmtDate(s.slot_date))}</td>
+      <td>${fmtTime(s.start_time)}–${fmtTime(s.end_time)}</td>
+      <td>${s.max_kids}</td>
+      <td>${booked}</td>
+      <td><strong style="${full ? 'color:#9c3b3b;' : ''}">${full ? 'Full' : s.kids_available}</strong></td>
+    </tr>`;
+  }).join('');
+  tableEl.style.display = 'table';
+}
+
 // Rebuilds the filter tabs from whichever activities actually have
 // bookings (e.g. "Holiday Splash"), so a new activity type just shows up
 // here automatically rather than needing a hardcoded list kept in sync.
@@ -813,6 +859,7 @@ async function saveActivityEditModal() {
 
   closeActivityEditModal();
   await loadActivityBookings();
+  await loadAvailability();
 }
 
 async function deleteActivityBooking(id) {
@@ -824,6 +871,7 @@ async function deleteActivityBooking(id) {
     return;
   }
   await loadActivityBookings();
+  await loadAvailability();
 }
 
 function initEvents() {
@@ -877,7 +925,9 @@ function switchSection(section) {
   document.getElementById('party-section').style.display = section === 'party' ? '' : 'none';
   document.getElementById('activity-section').style.display = section === 'activity' ? '' : 'none';
   document.getElementById('section-title').textContent = section === 'party' ? 'Booking Requests' : 'Activity Bookings';
-  document.getElementById('refresh-btn').onclick = section === 'party' ? loadBookings : loadActivityBookings;
+  document.getElementById('refresh-btn').onclick = section === 'party'
+    ? loadBookings
+    : () => { loadActivityBookings(); loadAvailability(); };
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -888,6 +938,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     showAdmin();
     loadBookings();
     loadActivityBookings();
+    loadAvailability();
   } else {
     showLogin();
   }
