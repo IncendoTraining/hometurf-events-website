@@ -13,6 +13,7 @@ let allActivityBookings = [];
 let activeFilter = 'all';
 let activeSort = 'booking_date_asc';
 let activeActivityFilter = 'all';
+let activeActivityDateFilter = 'all';
 let activeActivitySort = 'slot_date_asc';
 let editingId = null;
 let activityEditingId = null;
@@ -519,7 +520,10 @@ async function loadActivityBookings() {
   const tableEl = document.getElementById('activity-table');
   errEl.textContent = '';
   loadingEl.style.display = '';
-  tableEl.style.display = 'none';
+  // Visibility of the table itself (vs. the mobile cards) is owned by CSS
+  // via the .has-rows class + the 860px media query — never set an inline
+  // display here, or it would override that breakpoint on every screen size.
+  tableEl.classList.remove('has-rows');
   document.getElementById('activity-empty-msg').style.display = 'none';
 
   const { data, error } = await sb.rpc('admin_list_activity_bookings');
@@ -546,6 +550,7 @@ function buildActivityFilterBar() {
   // table with no obvious way back.
   if (activeActivityFilter !== 'all' && !names.includes(activeActivityFilter)) {
     activeActivityFilter = 'all';
+    activeActivityDateFilter = 'all';
   }
 
   bar.innerHTML = '<button class="pill-btn activity-filter-btn" data-activity-filter="all" type="button">All</button>' +
@@ -555,7 +560,47 @@ function buildActivityFilterBar() {
     btn.classList.toggle('active', btn.dataset.activityFilter === activeActivityFilter);
     btn.addEventListener('click', () => {
       activeActivityFilter = btn.dataset.activityFilter;
+      activeActivityDateFilter = 'all'; // switching activity resets which date sub-tab is selected
       bar.querySelectorAll('.activity-filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      buildActivityDateFilterBar();
+      renderActivityTable();
+    });
+  });
+
+  buildActivityDateFilterBar();
+}
+
+// Second-row sub-tabs, e.g. under "Holiday Splash": one per date that
+// activity actually has bookings on (11 Dec, 16 Dec, 18 Dec...), so an
+// admin can narrow further to just one day's bookings. Hidden entirely
+// when "All" activities are shown, since dates would mix across activities.
+function buildActivityDateFilterBar() {
+  const dateBar = document.getElementById('activity-date-filter-bar');
+
+  if (activeActivityFilter === 'all') {
+    dateBar.style.display = 'none';
+    dateBar.innerHTML = '';
+    activeActivityDateFilter = 'all';
+    return;
+  }
+
+  const dates = Array.from(new Set(
+    allActivityBookings.filter((b) => b.activity_name === activeActivityFilter).map((b) => b.slot_date)
+  )).sort();
+
+  if (activeActivityDateFilter !== 'all' && !dates.includes(activeActivityDateFilter)) {
+    activeActivityDateFilter = 'all';
+  }
+
+  dateBar.style.display = 'flex';
+  dateBar.innerHTML = '<button class="pill-btn activity-date-filter-btn" data-activity-date-filter="all" type="button">All dates</button>' +
+    dates.map((d) => `<button class="pill-btn activity-date-filter-btn" data-activity-date-filter="${escapeHtml(d)}" type="button">${escapeHtml(fmtDate(d))}</button>`).join('');
+
+  dateBar.querySelectorAll('.activity-date-filter-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.activityDateFilter === activeActivityDateFilter);
+    btn.addEventListener('click', () => {
+      activeActivityDateFilter = btn.dataset.activityDateFilter;
+      dateBar.querySelectorAll('.activity-date-filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
       renderActivityTable();
     });
   });
@@ -585,14 +630,18 @@ function renderActivityTable() {
   tbody.innerHTML = '';
   cardsWrap.innerHTML = '';
 
-  const rows = (activeActivityFilter === 'all' ? allActivityBookings.slice() : allActivityBookings.filter((b) => b.activity_name === activeActivityFilter))
+  const rows = allActivityBookings
+    .filter((b) => activeActivityFilter === 'all' || b.activity_name === activeActivityFilter)
+    .filter((b) => activeActivityDateFilter === 'all' || b.slot_date === activeActivityDateFilter)
     .sort(activitySortComparator(activeActivitySort));
 
   if (!rows.length) {
     tableEl.classList.remove('has-rows');
-    tableEl.style.display = 'none';
     emptyEl.style.display = '';
-    emptyEl.textContent = allActivityBookings.length ? `No bookings for ${activeActivityFilter}.` : 'No activity bookings yet.';
+    const label = activeActivityDateFilter === 'all'
+      ? activeActivityFilter
+      : `${activeActivityFilter} on ${fmtDate(activeActivityDateFilter)}`;
+    emptyEl.textContent = allActivityBookings.length ? `No bookings for ${label}.` : 'No activity bookings yet.';
     return;
   }
   emptyEl.style.display = 'none';
@@ -663,7 +712,6 @@ function renderActivityTable() {
     cardsWrap.appendChild(card);
   });
   tableEl.classList.add('has-rows');
-  tableEl.style.display = 'table';
 }
 
 // --- Edit activity booking modal ---------------------------------------

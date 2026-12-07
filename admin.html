@@ -48,6 +48,8 @@
   .pill-btn:hover{border-color:var(--sage);}
   .filter-btn.active, .activity-filter-btn.active{background:var(--sage);border-color:var(--sage);color:#fff;}
   .section-tab.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .activity-date-filter-btn{font-size:12px;background:var(--cream2);}
+  .activity-date-filter-btn.active{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff;}
 
   /* ---- Booking cards (used on all sizes below the table breakpoint) ---- */
   .booking-cards{display:flex;flex-direction:column;gap:14px;}
@@ -188,11 +190,12 @@
       </select>
     </label>
   </div>
+  <div id="activity-date-filter-bar" style="display:none;gap:10px;flex-wrap:wrap;margin:-10px 0 20px;"></div>
   <div id="activity-error" style="color:#9c3b3b;font-size:13px;margin-bottom:12px;"></div>
   <div id="activity-loading-msg" style="color:var(--ink-soft);font-size:14px;">Loading…</div>
   <!-- Wide-screen view: compact table -->
   <div class="card" style="overflow-x:auto;">
-    <table id="activity-table" style="display:none;">
+    <table id="activity-table">
       <thead>
         <tr>
           <th>Date & Time</th>
