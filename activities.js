@@ -78,7 +78,9 @@ function renderSlotList() {
     const group = byActivity[activityTypeId];
 
     // Group this activity's slots by day, so each day is its own dropdown
-    // containing that day's time slots (e.g. a morning and afternoon session).
+    // containing that day's time slot(s) — usually just one (e.g. a single
+    // 09:00-15:00 window), but still supports multiple slots per day for
+    // any activity that wants them.
     const byDate = {};
     const dateOrder = [];
     group.slots.forEach((s) => {
