@@ -100,7 +100,7 @@ function renderSlotList() {
     return `
       <div style="margin-bottom:18px;">
         <div style="font-weight:700;font-size:15px;margin-bottom:10px;">${escapeHtml(group.name)}</div>
-        ${isHolidaySplash ? `<div style="font-size:12.5px;color:var(--ink-soft);margin:-4px 0 10px;">Drop in any time between 09:00 and 15:00 — no need to book a specific hour.</div>` : ''}
+        ${isHolidaySplash ? `<div style="font-size:12.5px;color:var(--ink-soft);margin:-4px 0 10px;">Drop in any time between 09:00 and 15:00.</div>` : ''}
         <div style="display:flex;flex-direction:column;gap:10px;">
           ${dateOrder.map((date) => {
             const daySlots = byDate[date].slice().sort((a, b) => (a.start_time < b.start_time ? -1 : a.start_time > b.start_time ? 1 : 0));
