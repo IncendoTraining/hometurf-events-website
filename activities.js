@@ -92,9 +92,15 @@ function renderSlotList() {
     });
     dateOrder.sort();
 
+    // "Holiday Splash" is one open window, not separate fixed sessions —
+    // a parent can arrive any time within it, so a small note makes that
+    // clear right before the time slot buttons render.
+    const isHolidaySplash = group.name.trim().toLowerCase() === 'holiday splash';
+
     return `
       <div style="margin-bottom:18px;">
         <div style="font-weight:700;font-size:15px;margin-bottom:10px;">${escapeHtml(group.name)}</div>
+        ${isHolidaySplash ? `<div style="font-size:12.5px;color:var(--ink-soft);margin:-4px 0 10px;">Join or come anytime between 09:00 and 15:00.</div>` : ''}
         <div style="display:flex;flex-direction:column;gap:10px;">
           ${dateOrder.map((date) => {
             const daySlots = byDate[date].slice().sort((a, b) => (a.start_time < b.start_time ? -1 : a.start_time > b.start_time ? 1 : 0));
