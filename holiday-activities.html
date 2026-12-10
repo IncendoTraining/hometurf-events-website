@@ -68,6 +68,26 @@
      triangle (Chrome/Safari render it via this pseudo-element even with
      list-style:none on <summary>) since we draw our own arrow instead. */
   .day-dropdown summary::-webkit-details-marker{display:none;}
+
+  /* Photo carousel of the splash pool / holiday activities in action,
+     shown below the booking box. Swipeable on touch (scroll-snap),
+     with arrow buttons and dot indicators for desktop/mouse use. */
+  .splash-carousel{position:relative;border-radius:22px;overflow:hidden;background:var(--cream2);}
+  .splash-carousel-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .splash-carousel-track::-webkit-scrollbar{display:none;}
+  .splash-carousel-slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:16/10;}
+  .splash-carousel-slide img{width:100%;height:100%;object-fit:cover;display:block;}
+  .splash-carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:none;background:#fffdf8e6;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+  .splash-carousel-prev{left:14px;}
+  .splash-carousel-next{right:14px;}
+  .splash-carousel-arrow:hover{background:#fff;}
+  .splash-carousel-dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:8px;}
+  .splash-carousel-dot{width:8px;height:8px;border-radius:50%;background:#fffdf899;border:none;padding:0;cursor:pointer;}
+  .splash-carousel-dot.active{background:#fff;}
+  @media (max-width:640px){
+    .splash-carousel-slide{aspect-ratio:4/5;}
+    .splash-carousel-arrow{width:34px;height:34px;font-size:18px;}
+  }
 </style>
 </head>
 <body>
@@ -167,6 +187,20 @@
           </div>
         </form>
       </div>
+    </div>
+  </section>
+
+  <section class="section-pad" style="padding-top:0;padding-bottom:0;">
+    <div class="splash-carousel" id="splash-carousel">
+      <div class="splash-carousel-track" id="splash-carousel-track">
+        <div class="splash-carousel-slide"><img src="assets/holiday-activities/carousel/carousel-1.jpg" alt="Toddler sliding head-first down the splash pool slide" loading="lazy"></div>
+        <div class="splash-carousel-slide"><img src="assets/holiday-activities/carousel/carousel-2.jpg" alt="Splash pool set up with beach balls and an inflatable dinosaur" loading="lazy"></div>
+        <div class="splash-carousel-slide"><img src="assets/holiday-activities/carousel/carousel-3.jpg" alt="Kids playing on the splash pad with family watching on" loading="lazy"></div>
+        <div class="splash-carousel-slide"><img src="assets/holiday-activities/carousel/carousel-4.jpg" alt="Close-up of the splash pool slide with pool toys" loading="lazy"></div>
+      </div>
+      <button type="button" class="splash-carousel-arrow splash-carousel-prev" aria-label="Previous photo">&#8249;</button>
+      <button type="button" class="splash-carousel-arrow splash-carousel-next" aria-label="Next photo">&#8250;</button>
+      <div class="splash-carousel-dots" id="splash-carousel-dots"></div>
     </div>
   </section>
 
@@ -310,6 +344,67 @@
       ticking = true;
     }
   }, { passive: true });
+})();
+
+// Splash pool photo carousel: builds dot indicators, wires the arrow
+// buttons to scroll one slide at a time, and keeps the active dot in
+// sync with whichever slide is centred (including a manual swipe).
+(function () {
+  var carousel = document.getElementById('splash-carousel');
+  var track = document.getElementById('splash-carousel-track');
+  var dotsWrap = document.getElementById('splash-carousel-dots');
+  if (!carousel || !track || !dotsWrap) return;
+
+  var slides = Array.prototype.slice.call(track.children);
+  if (slides.length === 0) return;
+
+  slides.forEach(function (_, i) {
+    var dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'splash-carousel-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', 'Go to photo ' + (i + 1));
+    dot.addEventListener('click', function () {
+      slides[i].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
+    dotsWrap.appendChild(dot);
+  });
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+
+  function currentIndex() {
+    var center = track.scrollLeft + track.clientWidth / 2;
+    var closest = 0;
+    var closestDist = Infinity;
+    slides.forEach(function (slide, i) {
+      var mid = slide.offsetLeft + slide.offsetWidth / 2;
+      var dist = Math.abs(mid - center);
+      if (dist < closestDist) { closestDist = dist; closest = i; }
+    });
+    return closest;
+  }
+
+  function setActiveDot(i) {
+    dots.forEach(function (d, di) { d.classList.toggle('active', di === i); });
+  }
+
+  var scrollTicking = false;
+  track.addEventListener('scroll', function () {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(function () {
+      setActiveDot(currentIndex());
+      scrollTicking = false;
+    });
+  }, { passive: true });
+
+  function go(delta) {
+    var next = Math.max(0, Math.min(slides.length - 1, currentIndex() + delta));
+    slides[next].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  var prevBtn = carousel.querySelector('.splash-carousel-prev');
+  var nextBtn = carousel.querySelector('.splash-carousel-next');
+  if (prevBtn) prevBtn.addEventListener('click', function () { go(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { go(1); });
 })();
 </script>
 <script src="./activities.js"></script>
