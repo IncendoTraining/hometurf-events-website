@@ -94,13 +94,17 @@ function renderSlotList() {
 
     // "Holiday Splash" is one open window, not separate fixed sessions —
     // a parent can arrive any time within it, so a small note makes that
-    // clear right before the time slot buttons render.
+    // clear right before the time slot buttons render. The recommended age
+    // (an activity-type-level attribute, uniform across all slots in the
+    // group) is folded into the same note, worded as guidance rather than
+    // a hard limit.
     const isHolidaySplash = group.name.trim().toLowerCase() === 'holiday splash';
+    const recommendedAge = group.slots[0] && group.slots[0].recommended_age;
 
     return `
       <div style="margin-bottom:18px;">
         <div style="font-weight:700;font-size:15px;margin-bottom:10px;">${escapeHtml(group.name)}</div>
-        ${isHolidaySplash ? `<div style="font-size:12.5px;color:var(--ink-soft);margin:-4px 0 10px;">Drop in any time between 09:00 and 15:00.</div>` : ''}
+        ${isHolidaySplash ? `<div style="font-size:12.5px;color:var(--ink-soft);margin:-4px 0 10px;">Drop in any time between 09:00 and 15:00.${recommendedAge ? ` Recommended for ages ${escapeHtml(recommendedAge)} — all ages are welcome.` : ''}</div>` : ''}
         <div style="display:flex;flex-direction:column;gap:10px;">
           ${dateOrder.map((date) => {
             const daySlots = byDate[date].slice().sort((a, b) => (a.start_time < b.start_time ? -1 : a.start_time > b.start_time ? 1 : 0));
@@ -169,7 +173,7 @@ function renderForm() {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);">
         <div style="min-width:0;">
           <div style="font-weight:700;font-size:14.5px;">${escapeHtml(slot.activity_name)}</div>
-          <div style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;">${escapeHtml(fmtDate(slot.slot_date))}, ${escapeHtml(fmtTime(slot.start_time))}–${escapeHtml(fmtTime(slot.end_time))}${slot.recommended_age ? ` · Age ${escapeHtml(slot.recommended_age)}` : ''}</div>
+          <div style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;">${escapeHtml(fmtDate(slot.slot_date))}, ${escapeHtml(fmtTime(slot.start_time))}–${escapeHtml(fmtTime(slot.end_time))}</div>
           <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">Up to ${slot.max_adults_per_child} adults per child, at no extra charge.</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex:none;">
