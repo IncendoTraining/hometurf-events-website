@@ -169,16 +169,22 @@ function renderForm() {
     const slot = availability.find((s) => s.slot_id === slotId);
     if (!slot) return '';
     const kids = selections.get(slotId);
+    // kids_available reflects spots left on this slot right now (excludes
+    // this very selection, since kids_held already counts anyone else's
+    // confirmed/pending bookings, not what the parent is currently typing
+    // here) — the input must never let them pick more than that.
+    const maxKids = Math.max(1, slot.kids_available);
     return `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);">
         <div style="min-width:0;">
           <div style="font-weight:700;font-size:14.5px;">${escapeHtml(slot.activity_name)}</div>
           <div style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;">${escapeHtml(fmtDate(slot.slot_date))}, ${escapeHtml(fmtTime(slot.start_time))}–${escapeHtml(fmtTime(slot.end_time))}</div>
           <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">Up to ${slot.max_adults_per_child} adults per child, at no extra charge.</div>
+          ${slot.kids_available <= 5 ? `<div style="font-size:12px;color:#9c3b3b;margin-top:2px;">Only ${slot.kids_available} spot${slot.kids_available === 1 ? '' : 's'} left</div>` : ''}
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex:none;">
           <label style="font-size:12.5px;color:var(--ink-soft);" for="kids-${slotId}">Kids</label>
-          <input id="kids-${slotId}" type="number" min="1" max="50" value="${kids}" data-slot-id="${slotId}" class="kids-input"
+          <input id="kids-${slotId}" type="number" min="1" max="${maxKids}" value="${kids}" data-slot-id="${slotId}" data-max="${maxKids}" class="kids-input"
             style="width:62px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px;font-family:inherit;background:var(--cream);color:var(--ink);">
           <button type="button" class="remove-slot-btn" data-slot-id="${slotId}" title="Remove"
             style="background:none;border:none;color:var(--ink-soft);font-size:18px;line-height:1;cursor:pointer;padding:4px;">×</button>
@@ -189,7 +195,9 @@ function renderForm() {
   summaryEl.querySelectorAll('.kids-input').forEach((input) => {
     input.addEventListener('input', () => {
       const slotId = input.dataset.slotId;
-      const kids = Math.max(1, Math.min(50, parseInt(input.value, 10) || 1));
+      const maxForSlot = parseInt(input.dataset.max, 10) || 1;
+      const kids = Math.max(1, Math.min(maxForSlot, parseInt(input.value, 10) || 1));
+      input.value = kids;
       selections.set(slotId, kids);
       updatePriceSummary();
     });
