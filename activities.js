@@ -182,24 +182,33 @@ function renderForm() {
           <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">Up to ${slot.max_adults_per_child} adults per child, at no extra charge.</div>
           ${slot.kids_available <= 5 ? `<div style="font-size:12px;color:#9c3b3b;margin-top:2px;">Only ${slot.kids_available} spot${slot.kids_available === 1 ? '' : 's'} left</div>` : ''}
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex:none;">
-          <label style="font-size:12.5px;color:var(--ink-soft);" for="kids-${slotId}">Kids</label>
-          <input id="kids-${slotId}" type="number" min="1" max="${maxKids}" value="${kids}" data-slot-id="${slotId}" data-max="${maxKids}" class="kids-input"
-            style="width:62px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px;font-family:inherit;background:var(--cream);color:var(--ink);">
+        <div style="display:flex;align-items:center;gap:10px;flex:none;">
+          <span style="font-size:12.5px;color:var(--ink-soft);">Kids</span>
+          <div class="kids-stepper" data-slot-id="${slotId}" data-max="${maxKids}" style="display:flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:8px;background:var(--cream);">
+            <button type="button" class="kids-step-btn kids-step-minus" aria-label="Fewer kids" ${kids <= 1 ? 'disabled' : ''}
+              style="width:30px;height:34px;border:none;background:none;font-size:17px;line-height:1;cursor:${kids <= 1 ? 'not-allowed' : 'pointer'};color:${kids <= 1 ? 'var(--line)' : 'var(--ink)'};">−</button>
+            <span class="kids-count" style="min-width:22px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums;">${kids}</span>
+            <button type="button" class="kids-step-btn kids-step-plus" aria-label="More kids" ${kids >= maxKids ? 'disabled' : ''}
+              style="width:30px;height:34px;border:none;background:none;font-size:17px;line-height:1;cursor:${kids >= maxKids ? 'not-allowed' : 'pointer'};color:${kids >= maxKids ? 'var(--line)' : 'var(--ink)'};">+</button>
+          </div>
           <button type="button" class="remove-slot-btn" data-slot-id="${slotId}" title="Remove"
             style="background:none;border:none;color:var(--ink-soft);font-size:18px;line-height:1;cursor:pointer;padding:4px;">×</button>
         </div>
       </div>`;
   }).join('');
 
-  summaryEl.querySelectorAll('.kids-input').forEach((input) => {
-    input.addEventListener('input', () => {
-      const slotId = input.dataset.slotId;
-      const maxForSlot = parseInt(input.dataset.max, 10) || 1;
-      const kids = Math.max(1, Math.min(maxForSlot, parseInt(input.value, 10) || 1));
-      input.value = kids;
+  summaryEl.querySelectorAll('.kids-stepper').forEach((stepper) => {
+    const slotId = stepper.dataset.slotId;
+    const maxForSlot = parseInt(stepper.dataset.max, 10) || 1;
+    stepper.querySelector('.kids-step-minus').addEventListener('click', () => {
+      const kids = Math.max(1, (selections.get(slotId) || 1) - 1);
       selections.set(slotId, kids);
-      updatePriceSummary();
+      renderForm();
+    });
+    stepper.querySelector('.kids-step-plus').addEventListener('click', () => {
+      const kids = Math.min(maxForSlot, (selections.get(slotId) || 1) + 1);
+      selections.set(slotId, kids);
+      renderForm();
     });
   });
   summaryEl.querySelectorAll('.remove-slot-btn').forEach((btn) => {
