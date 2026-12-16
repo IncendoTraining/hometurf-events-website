@@ -93,18 +93,23 @@ function renderSlotList() {
     dateOrder.sort();
 
     // "Holiday Splash" is one open window, not separate fixed sessions —
-    // a parent can arrive any time within it, so a small note makes that
-    // clear right before the time slot buttons render. The recommended age
-    // (an activity-type-level attribute, uniform across all slots in the
-    // group) is folded into the same note, worded as guidance rather than
-    // a hard limit.
+    // a parent can arrive any time within it — while every other activity
+    // (e.g. "Make a Squishy!") runs as a fixed-time workshop slot. Either
+    // way, a small note right before the time slot buttons render makes
+    // that clear. The recommended age (an activity-type-level attribute,
+    // uniform across all slots in the group) is folded into the same
+    // note, worded as guidance rather than a hard limit.
     const isHolidaySplash = group.name.trim().toLowerCase() === 'holiday splash';
     const recommendedAge = group.slots[0] && group.slots[0].recommended_age;
+    const ageNote = recommendedAge ? ` Recommended for ages ${escapeHtml(recommendedAge)} — all ages are welcome.` : '';
+    const groupNote = isHolidaySplash
+      ? `Drop in any time between 09:00 and 15:00.${ageNote}`
+      : (recommendedAge ? `Fixed workshop session — please arrive on time.${ageNote}` : '');
 
     return `
       <div style="margin-bottom:18px;">
         <div style="font-weight:700;font-size:15px;margin-bottom:10px;">${escapeHtml(group.name)}</div>
-        ${isHolidaySplash ? `<div style="font-size:12.5px;color:var(--ink-soft);margin:-4px 0 10px;">Drop in any time between 09:00 and 15:00.${recommendedAge ? ` Recommended for ages ${escapeHtml(recommendedAge)} — all ages are welcome.` : ''}</div>` : ''}
+        ${groupNote ? `<div style="font-size:12.5px;color:var(--ink-soft);margin:-4px 0 10px;">${groupNote}</div>` : ''}
         <div style="display:flex;flex-direction:column;gap:10px;">
           ${dateOrder.map((date) => {
             const daySlots = byDate[date].slice().sort((a, b) => (a.start_time < b.start_time ? -1 : a.start_time > b.start_time ? 1 : 0));
