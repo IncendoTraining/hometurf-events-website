@@ -94,7 +94,7 @@ const categoryToEventType = {
 let eventTypeManualOverride = false; // true once the visitor clicks "Change"
 
 const packages = [
-  { name: 'Sprout', category: 'Kids Birthday', price: 'R 3,500', meta: '3 hours  •  Venue hire only', blurb: 'Just the venue — bring your own decor and build a fully custom party your way.', includes: [
+  { name: 'Sprout', category: 'Kids Birthday', price: 'R 3,500', meta: '3 hours  •  Venue hire only', blurb: 'Just the venue — bring your own decor or build a fully custom party your way.', includes: [
     'If decor is done by us: 3 hours venue hire, we handle setup & breakdown',
     'Gate opens 15 min before start, closes 15 min after your slot',
     'Additional time charged at R1,500/hour',
